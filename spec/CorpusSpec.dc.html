@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eval corpus — living spec</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0C}
+.sp a{color:#EDEDEF;text-decoration:underline;text-underline-offset:2px}
+.sp h2{margin:0;color:#EDEDEF;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.sp h3{margin:0;color:#EDEDEF;font-size:15px;font-weight:600}
+.sp p{margin:0}
+.sp ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.sp code{font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;color:#EDEDEF;background:#1A1A1E;padding:1px 5px;border-radius:4px}
+.sp pre{margin:0;padding:14px 16px;border:1px solid #1E1E21;border-radius:10px;background:#111113;color:#C9CACE;font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre}
+.sp table{width:100%;border-collapse:collapse}
+.sp th{text-align:left;color:#8A8F98;font-size:12px;font-weight:500;padding:8px 12px;border-bottom:1px solid #1E1E21}
+.sp td{padding:10px 12px;border-bottom:1px solid #18181B;vertical-align:top}
+.sp .tab{height:30px;padding:0 12px;border:1px solid #26262A;border-radius:6px;background:transparent;color:#8A8F98;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.sp .tab:hover{color:#EDEDEF}
+.sp .tab[aria-selected="true"]{background:#E3E4E6;border-color:#E3E4E6;color:#111113}
+.sp .tab:focus-visible{outline:2px solid #E3E4E6;outline-offset:2px}
+/* Live screens: the real Corpus component, at 60% scale, held to one screen height. */
+.vp{position:relative;width:1152px;height:648px;overflow:hidden;border:1px solid #26262A;border-radius:12px;background:#0B0B0C}
+.vp.tall{height:780px}
+.vp > .stage{width:1920px;height:1080px;transform:scale(.6);transform-origin:0 0}
+.vp.tall > .stage{height:1300px}
+.vp .shell{height:1080px !important;min-height:0 !important}
+.vp.tall .shell{height:1300px !important}
+.vp nav{min-height:0 !important}
+.cap{display:flex;align-items:baseline;gap:10px;color:#8A8F98;font-size:12px}
+.cap b{color:#C9CACE;font-weight:600}
+.live{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px;border:1px solid #26262A;border-radius:10px;color:#C9CACE;font-size:11px;font-weight:600}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:#4ADE80}
+.chipx{display:inline-flex;align-items:center;height:22px;padding:0 9px;border:1px solid #34343A;border-radius:11px;color:#C9CACE;font-size:12px;font-weight:600}
+.chipx.on{background:#E3E4E6;border-color:#E3E4E6;color:#111113}
+.chipx.above{background:#2C2C31;border-color:#2C2C31;color:#EDEDEF}
+</style>
+</helmet>
+<div class="sp" style="width: 1280px; box-sizing: border-box; padding: 72px 64px 120px; background: #0B0B0C; color: #C9CACE; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 15px; line-height: 1.6; display: flex; flex-direction: column; gap: 72px">
+
+  <header style="display: flex; flex-direction: column; gap: 16px; max-width: 760px">
+    <span style="color: #8A8F98; font-size: 13px; font-weight: 500">Evals · Generalised interface</span>
+    <h1 style="margin: 0; color: #EDEDEF; font-size: 40px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">Evaluations: Corpus &amp; Decision-model judging</h1>
+    <p style="font-size: 17px; color: #C9CACE">One way to evaluate anything that turns input into output (a skill, agent, prompt or workflow) against a lightweight corpus, judged by a System One decision model such as Jev.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; color: #8A8F98; font-size: 13px">
+      <span>Status: <b style="color: #EDEDEF; font-weight: 600">Draft</b></span>
+      <span>Updated 15 Oct 2026</span>
+      <span>Data is illustrative</span>
+    </div>
+    <nav aria-label="Contents" style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px">
+      <a href="#why">Why</a><a href="#subject">Subjects</a><a href="#results">Eval results</a><a href="#screen">Corpus</a><a href="#tasks">Evals</a><a href="#checks">Checks</a><a href="#judge">Decision model</a><a href="#pass">Passing answer</a><a href="#visual">Visual comparison</a><a href="#versions">Versions and save</a><a href="#run">Running</a><a href="#states">States</a><a href="#open">Open questions</a>
+    </nav>
+  </header>
+
+  <section id="why" style="display: flex; flex-direction: column; gap: 16px; max-width: 760px">
+    <h2>Why Do This?</h2>
+    <ul>
+      <li>For a one-off, personal subject this is overkill. For skills, agents and workflows deployed across an organisation, which become the way work gets done, we want confirmation that each one does what it says.</li>
+      <li>Evaluation is a domain in itself, and literacy in it is low. This gives a lightweight, structured way to write evals without getting into the weeds.</li>
+      <li>System One decision models (Jev) can replace LLM-as-judge: give them the output and a typed question, and they return probabilities, not prose. Cheaper, faster, calibrated and repeatable.</li>
+      <li>It is a system of record: what was evaluated, against which corpus, by which judge. For AI governance, knowing why and how an agent performed a task matters.</li>
+    </ul>
+  </section>
+
+  <section id="subject" style="display: flex; flex-direction: column; gap: 16px; max-width: 760px">
+    <h2>Subjects: what can be evaluated</h2>
+    <p>A <b style="color: #EDEDEF">subject</b> is anything that takes an input and produces an output. The interface doesn't care which; only the runner does.</p>
+    <table>
+      <thead><tr><th style="width: 160px">Subject</th><th>How a run invokes it</th></tr></thead>
+      <tbody>
+        <tr><td style="color: #EDEDEF; font-weight: 600">Skill</td><td>Loaded into the agent alongside the prompt</td></tr>
+        <tr><td style="color: #EDEDEF; font-weight: 600">Agent</td><td>Called with the prompt and files as its task</td></tr>
+        <tr><td style="color: #EDEDEF; font-weight: 600">Prompt</td><td>Sent as the system prompt; the eval prompt is the user turn</td></tr>
+        <tr><td style="color: #EDEDEF; font-weight: 600">Workflow</td><td>Triggered with the input; its final artefact is the output</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>The subject's kind shows as a tag beside its name. The example throughout is a Skill.</li>
+      <li>Every eval also runs on the bare model as a <b style="color: #EDEDEF">baseline</b>, so results show what the subject adds.</li>
+    </ul>
+  </section>
+
+  <section id="results" style="display: flex; flex-direction: column; gap: 16px">
+    <div style="max-width: 760px; display: flex; flex-direction: column; gap: 12px">
+      <h2>Eval results: What a run tells you</h2>
+      <p style="font-size: 14px">The landing page for a subject's evaluation, opened from the rework queue. It shows the latest run in two parts:</p>
+      <ul style="font-size: 14px">
+        <li><b style="color: #EDEDEF">Rubric</b>: how the subject itself is built, scored per criterion with a weighted total and grade. The rubric is chosen per subject kind. Low-confidence scores are flagged.</li>
+        <li><b style="color: #EDEDEF">Evals</b>: the corpus run per model, with the subject and on the baseline. A model row expands to Pass or Fail per eval; hover shows how many checks were met.</li>
+      </ul>
+      <p style="font-size: 14px">From here: <b style="color: #EDEDEF">History</b> for past runs and corpus versions, <b style="color: #EDEDEF">Corpus</b> to change the evals, and <b style="color: #EDEDEF">Run evals</b>.</p>
+    </div>
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+      <div class="vp"><div class="stage"><dc-import name="EvalResults" hint-size="1920px,1080px"></dc-import></div></div>
+      <figcaption class="cap"><span class="live">Live</span><b>Eval results</b> run 22; expand a model row</figcaption>
+    </figure>
+  </section>
+
+  <section id="screen" style="display: flex; flex-direction: column; gap: 16px">
+    <div style="max-width: 760px; display: flex; flex-direction: column; gap: 12px">
+      <h2>Corpus: Where we define what good looks like</h2>
+      <div style="font-size: 14px">A subject's Corpus page has two parts:<br><br><b>Evals</b><br><br>Each eval is one thing the subject should be able to do:<ul style="margin-top: 8px"><li>An input: a prompt and / or files</li><li>An expected output: optional reference files, and checks written as decision-model questions (Yes / No, Choice, Score)</li><li>[Optional] Visual comparison against a reference file, covered below</li></ul></div>
+      <div style="font-size: 14px"><b>Run</b><br><br>Runs the corpus against the selected models:<ul style="margin-top: 8px"><li>Each eval runs with the subject and on the baseline</li><li>Outputs are converted to text and sent with the checks to the decision model</li><li>The latest run shows on the Eval results page</li></ul></div>
+    </div>
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+      <div class="vp"><div class="stage"><dc-import name="EvalCorpus" hint-size="1920px,1080px"></dc-import></div></div>
+      <figcaption class="cap"><span class="live">Live</span><b>Corpus</b> three evals, v3</figcaption>
+    </figure>
+  </section>
+
+  <section id="tasks" style="display: flex; flex-direction: column; gap: 16px">
+    <div style="max-width: 760px; display: flex; flex-direction: column; gap: 12px">
+      <h2>Evals</h2>
+      <p>An eval is one thing the subject should do. It has two parts:</p>
+      <table>
+        <thead><tr><th style="width: 160px">Part</th><th>Holds</th></tr></thead>
+        <tbody>
+          <tr><td style="color: #EDEDEF; font-weight: 600">Input</td><td>The prompt, plus files and/or pasted text.</td></tr>
+          <tr><td style="color: #EDEDEF; font-weight: 600">Expected output</td><td>Optional reference files, and a set of checks the judge scores. No free text.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Check types are minimal by design: exactly the decision model's three primitives. That also matches eval best practice: narrow, grounded, one answer.</li><li>Each evaluation type has a 'Pass' selector, the pill selector determines which result is a pass.</li>
+        
+        <li>Files drop anywhere on the Input or Expected output section. The drop zone is larger while empty and slim once files are attached. If an visual comparison toggled, then a reference file <b>is required.</b></li>
+        <li>An eval passes for a model only when every check passes.</li><li>For all non-visual comparisons, <b>all reference files need to converted into text to be consumed by Decision models.</b></li>
+      </ul>
+    </div>
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+      <div class="vp tall"><div class="stage"><dc-import name="EvalCorpus" start="edit" hint-size="1920px,1300px"></dc-import></div></div>
+      <figcaption class="cap"><span class="live">Live</span><b>Editing an eval</b> try marking a different passing chip, or removing the reference file</figcaption>
+    </figure>
+  </section>
+
+  <section id="checks" style="display: flex; flex-direction: column; gap: 16px">
+    <div style="max-width: 760px; display: flex; flex-direction: column; gap: 12px">
+      <h2>Checks</h2>
+      <p>Each check is a decision-model question in the standard schema: an id generated in the background, a <code>type</code>, <code>instructions</code> (the question) and <code>criteria</code>. The type is chosen when the check is added, with + Yes / No, + Score or + Choice, and can't be changed after.</p>
+      <table>
+        <thead><tr><th style="width: 140px">Type</th><th style="width: 240px">criteria</th><th>Use for</th></tr></thead>
+        <tbody>
+          <tr><td style="color: #EDEDEF; font-weight: 600">Yes / No <span style="color: #6E7077; font-weight: 400">noul</span></td><td>What a yes and a no look like</td><td>Facts that are true or not: "Does slide 3 list all 4 actions?"</td></tr>
+          <tr><td style="color: #EDEDEF; font-weight: 600">Score</td><td>Criteria, one per row, lowest first</td><td>Quality on a scale: "How clearly does the summary read?"</td></tr>
+          <tr><td style="color: #EDEDEF; font-weight: 600">Choice</td><td>Label and description per option</td><td>One of a set: "Which overall status fits?"</td></tr>
+        </tbody>
+      </table>
+      <pre>{
+  "check_1": { "type": "noul", "instructions": "Does slide 3 list all 4 actions…?",
+               "criteria": { "true": "All 4, each with owner and date", "false": "An action is missing…" } },
+  "check_3": { "type": "choice", "instructions": "Which overall status fits the project?",
+               "criteria": { "Green": "On track…", "Amber": "On track, with risks…", "Red": "Off track…" } },
+  "check_4": { "type": "score", "instructions": "How clearly does the summary read for a client?",
+               "criteria": ["Hard to follow…", "Clear, but needs editing…", "Ready to send as it is"] }
+}</pre>
+    </div>
+    <div role="tablist" aria-label="Check type" style="display: flex; gap: 8px">
+      <sc-for list="{{types}}" as="ty" hint-placeholder-count="3">
+        <button type="button" class="tab" role="tab" aria-selected="{{ty.on}}" onClick="{{ty.pick}}">{{ty.label}}</button>
+      </sc-for>
+    </div>
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+      <sc-if value="{{isNoul}}" hint-placeholder-val="{{true}}">
+        <div class="vp"><div class="stage"><dc-import name="EvalCorpus" start="new-noul" hint-size="1920px,1080px"></dc-import></div></div>
+      </sc-if>
+      <sc-if value="{{isScore}}" hint-placeholder-val="{{false}}">
+        <div class="vp"><div class="stage"><dc-import name="EvalCorpus" start="new-score" hint-size="1920px,1080px"></dc-import></div></div>
+      </sc-if>
+      <sc-if value="{{isChoice}}" hint-placeholder-val="{{false}}">
+        <div class="vp"><div class="stage"><dc-import name="EvalCorpus" start="new-choice" hint-size="1920px,1080px"></dc-import></div></div>
+      </sc-if>
+      <figcaption class="cap"><span class="live">Live</span><b>New {{typeName}} check</b> as it appears just after it's added</figcaption>
+    </figure>
+  </section>
+
+  <section id="judge" style="display: flex; flex-direction: column; gap: 14px; max-width: 760px">
+    <h2>Decision model: how a check is judged</h2>
+    <p>The judge gets the subject's output as <b style="color: #EDEDEF">state</b> and the checks as questions, all in one request. It returns typed answers with probabilities. Code, not the model, turns those into Pass or Fail.</p>
+    <table>
+      <thead><tr><th style="width: 140px">Type</th><th style="width: 240px">Judge returns</th><th>Passes when</th></tr></thead>
+      <tbody>
+        <tr><td style="color: #EDEDEF; font-weight: 600">Yes / No</td><td>p(yes)</td><td>p(yes) ≥ 0.5 for a Yes pass; &lt; 0.5 for a No pass</td></tr>
+        <tr><td style="color: #EDEDEF; font-weight: 600">Score</td><td>Expected level, a probability per level, confidence</td><td>Expected level ≥ the passing level</td></tr>
+        <tr><td style="color: #EDEDEF; font-weight: 600">Choice</td><td>A probability per option, confidence</td><td>The most likely option is the passing one</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>Probabilities are stored with every result, so thresholds can change later without re-running.</li>
+      <li>Low confidence (or p(yes) near 0.5) flags the check for a person to review; it doesn't change the pass.</li>
+      <li>The judge is swappable: anything that answers these three primitives with probabilities. Jev today; the run records judge and version.</li>
+    </ul>
+    <pre>// Request: one per eval output
+{ "state":     { "output": "&lt;subject output as text&gt;", "input": "&lt;eval prompt and files&gt;" },
+  "questions": { "check_1": { "type": "noul", "instructions": "…", "criteria": { … } }, … } }
+// Answer
+{ "check_1": { "type": "noul", "noul": 0.93 },
+  "check_3": { "type": "choice", "choice": "Amber", "probabilities": { "Green": 0.12, "Amber": 0.81, "Red": 0.07 }, "confidence": 0.72 },
+  "check_4": { "type": "score", "score": 1.62, "probabilities": { "0": 0.03, "1": 0.32, "2": 0.65 }, "confidence": 0.58 } }</pre>
+  </section>
+
+  <section id="pass" style="display: flex; flex-direction: column; gap: 14px; max-width: 760px">
+    <h2>Passing answer</h2>
+    <p>Each criteria row starts with a chip. Click a chip to mark the passing answer; it fills. For Score, the chips above it fill lightly, so "this or higher" reads without extra text.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; padding: 16px 18px; border: 1px solid #1E1E21; border-radius: 10px">
+      <span style="display: flex; align-items: center; gap: 6px"><span class="chipx on">Yes</span><span class="chipx">No</span></span>
+      <span style="display: flex; align-items: center; gap: 6px"><span class="chipx">1</span><span class="chipx on">2</span><span class="chipx above">3</span></span>
+      <span style="display: flex; align-items: center; gap: 6px"><span class="chipx">A</span><span class="chipx on">B</span><span class="chipx">C</span></span>
+    </div>
+    <p style="color: #8A8F98; font-size: 14px">The pass marker sits beside the judge's schema, not inside it. Where it's stored is an open question.</p>
+  </section>
+
+  <section id="visual" style="display: flex; flex-direction: column; gap: 14px; max-width: 760px">
+    <h2>Visual comparison</h2>
+    <ul>
+      <li>A switch beside the Expected output heading. When on, the output is also compared visually with an uploaded reference file.</li>
+      <li>The reference file is required: without one, an amber note shows and Save is disabled until a file is added or the switch is turned off.</li>
+      <li>Text checks go to Decision Model and need the output converted to JSON / text first. Visual checks and consistency are judged by an LLM (Sonnet or Opus) with an image passed through.</li>
+    </ul>
+  </section>
+
+  <section id="versions" style="display: flex; flex-direction: column; gap: 16px">
+    <div style="max-width: 760px; display: flex; flex-direction: column; gap: 12px">
+      <h2>Versions and save</h2>
+      <ul>
+        <li>Saved eval edits, additions and deletions build up as unsaved changes. The header shows the count and <b style="color: #EDEDEF">Save as v4</b>.</li>
+        <li>Leaving the page with unsaved changes asks first: Save as v4, Keep editing or Discard. Saving creates one new version.</li>
+        <li>History lists versions with what changed. Restore saves an old version as a new one, so history isn't rewritten.</li>
+      </ul>
+    </div>
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+      <div class="vp"><div class="stage"><dc-import name="EvalCorpus" start="leave" hint-size="1920px,1080px"></dc-import></div></div>
+      <figcaption class="cap"><span class="live">Live</span><b>Leaving with unsaved changes</b> Keep editing returns to the page</figcaption>
+    </figure>
+  </section>
+
+  <section id="run" style="display: flex; flex-direction: column; gap: 14px; max-width: 760px">
+    <h2>Running</h2>
+    <ul>
+      <li>Pick models, then Run evals. Each eval runs with the subject and on the baseline, on every selected model.</li>
+      <li>Inputs are sent to Anthropic, so no client data.</li>
+      <li>Runs can also start from Claude via MCP. Every run is numbered and records the subject version, corpus version, rubric version and judge version.</li>
+    </ul>
+  </section>
+
+  <section id="states" style="display: flex; flex-direction: column; gap: 16px">
+    <div style="max-width: 760px; display: flex; flex-direction: column; gap: 12px">
+      <h2>States</h2>
+      <p>The same component in its other starting states.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 28px">
+      <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+        <div class="vp"><div class="stage"><dc-import name="EvalCorpus" start="empty" hint-size="1920px,1080px"></dc-import></div></div>
+        <figcaption class="cap"><span class="live">Live</span><b>Empty corpus</b> no evals yet; the first save creates v1</figcaption>
+      </figure>
+      <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+        <div class="vp"><div class="stage"><dc-import name="EvalCorpus" start="new" hint-size="1920px,1080px"></dc-import></div></div>
+        <figcaption class="cap"><span class="live">Live</span><b>After Add eval</b> blank eval with no checks yet</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="open" style="display: flex; flex-direction: column; gap: 14px; max-width: 760px">
+    <h2>Open questions</h2>
+    <ul>
+      <li>Where does the pass marker live: in the check, or beside it in the eval?</li>
+      <li>Should the Yes / No threshold be editable per check, or fixed at 0.5?</li>
+      <li>Which rubric applies to each subject kind, and who owns it?</li>
+      <li>Does each subject kind need its own runner, or can Agent cover Skill and Prompt?</li>
+      <li>Should Run evals with unsaved changes save a version first, or run the last saved one?</li>
+      <li>Should Restore ask for confirmation?</li>
+      <li>File limits and accepted types for inputs and reference files.</li>
+      <li>Who can edit a corpus: subject owner, anyone in the org, or reviewers?</li>
+    </ul>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":8800}}'>
+// A living spec: the explainer and the real EvalCorpus component together. Each embed is the actual
+// component in a start state, scaled to 60% and held to one screen height, so the spec can't drift from the design.
+const TYPES = [['noul', 'Yes / No'], ['score', 'Score'], ['choice', 'Choice']];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { type: 'noul' }; }
+  renderVals() {
+    const t = this.state.type;
+    return {
+      types: TYPES.map(([id, label]) => ({ label, on: t === id, pick: () => this.setState({ type: id }) })),
+      isNoul: t === 'noul', isScore: t === 'score', isChoice: t === 'choice',
+      typeName: TYPES.find((x) => x[0] === t)[1]
+    };
+  }
+}
+</script>
+</body>
+</html>

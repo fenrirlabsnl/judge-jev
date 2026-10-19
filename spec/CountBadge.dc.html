@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Count badge</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: {{bg}}; color: {{fg}}; font-family: {{font}}; font-size: 11px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums">{{n}}</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"n":{"editor":"int","default":13},"tone":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":28,"height":20}}'>
+// The one way a count shows next to a label: a number in a round grey badge. Widens for two or more digits.
+class Component extends DCLogic {
+  renderVals() {
+    const light = this.props.tone === 'light';
+    return { n: this.props.n ?? 0, bg: light ? '#ebe5f2' : '#1F1F23', fg: light ? '#562082' : '#C9CACE', font: light ? 'Mulish, Calibri, system-ui, sans-serif' : 'Inter, ui-sans-serif, system-ui, sans-serif' };
+  }
+}
+</script>
+</body>
+</html>

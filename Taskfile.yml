@@ -1,0 +1,95 @@
+# https://taskfile.dev — run `task` to list everything.
+version: "3"
+
+vars:
+  APP_PORT: '{{.APP_PORT | default "3000"}}'
+
+tasks:
+  default:
+    desc: List the tasks
+    cmds:
+      - task --list
+    silent: true
+
+  install:
+    desc: Install npm dependencies (only when the lockfile changed)
+    cmds:
+      # install, not ci: ci deletes node_modules first, which breaks a dev server that's running.
+      - npm install
+    sources:
+      - package-lock.json
+    generates:
+      - node_modules/.package-lock.json
+
+  env:
+    desc: Create .env.local from .env.example if it's missing
+    cmds:
+      - cp .env.example .env.local
+    status:
+      - test -f .env.local
+
+  db:
+    desc: Start Postgres in Docker and wait until it's healthy
+    cmds:
+      - docker compose up -d --wait db
+
+  setup:
+    desc: Apply migrations and seed an empty database
+    deps: [install, env, db]
+    cmds:
+      - npm run db:setup
+
+  dev:
+    desc: "Develop: Postgres in Docker, Next.js on this machine with hot reload"
+    deps: [setup]
+    cmds:
+      - npm run dev
+
+  up:
+    desc: "Run the full app in Docker (production-style image + Postgres) on http://localhost:{{.APP_PORT}}"
+    preconditions:
+      # Not when the app's own container holds the port: then `up` just restarts it.
+      - sh: "! lsof -nP -iTCP:{{.APP_PORT}} -sTCP:LISTEN >/dev/null || docker compose --profile app ps --status running app | grep -q app"
+        msg: "Port {{.APP_PORT}} is in use (a local `task dev`?). Stop it, or run: APP_PORT=3001 task up"
+    cmds:
+      - APP_PORT={{.APP_PORT}} docker compose --profile app up -d --build --wait
+      - echo "Eval Block is running on http://localhost:{{.APP_PORT}}"
+
+  down:
+    desc: Stop the app and Postgres (data is kept)
+    cmds:
+      - docker compose --profile app down
+
+  logs:
+    desc: Follow the Docker logs
+    cmds:
+      - docker compose --profile app logs -f
+
+  psql:
+    desc: Open psql on the dev database
+    interactive: true
+    cmds:
+      - docker compose exec db psql -U postgres -d evalblock
+
+  test:
+    desc: Unit tests, then the store tests against Postgres
+    deps: [install, db]
+    cmds:
+      - npm test
+      - npm run test:db
+
+  check:
+    desc: Typecheck, all tests and a production build
+    deps: [install, db]
+    cmds:
+      - npm run typecheck
+      - npm test
+      - npm run test:db
+      - npm run build
+
+  reset:
+    desc: Delete the database volume and start over (destroys all data)
+    prompt: This deletes every evaluation and category in the local database. Continue?
+    cmds:
+      - docker compose --profile app down -v
+      - task: setup

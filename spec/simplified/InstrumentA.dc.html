@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resume Screening · Glass simplified</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#08090A}
+a{color:#C9CCD1}a:hover{color:#F7F8F8}
+button{font-family:inherit}
+.mono{font-family:'Geist Mono',monospace}
+.muted{color:#8A8F98}
+.glass{border:1px solid transparent;background:linear-gradient(180deg,rgba(30,31,35,.62),rgba(18,19,22,.55)) padding-box,linear-gradient(140deg,rgba(255,255,255,.42),rgba(255,255,255,.06) 28%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.22)) border-box;box-shadow:0 18px 48px rgba(0,0,0,.42);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4)}
+@media (prefers-contrast: more){.glass{background:#141518;border:1px solid #8A8F98}}
+.ib{all:unset;cursor:pointer;box-sizing:border-box;width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#8A8F98}
+.ib:hover{background:rgba(255,255,255,.06);color:#F7F8F8}
+.ib:focus-visible,.item:focus-visible{outline:2px solid #5E6AD2;outline-offset:1px}
+.item{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:44px;padding:10px 12px;border-radius:8px;display:flex;flex-direction:column;gap:4px}
+.item:hover{background:rgba(255,255,255,.04)}
+.item.on{background:rgba(255,255,255,.08)}
+.line{display:flex;align-items:baseline;gap:8px}
+.line .v{margin-left:auto;flex:none;font:400 12.5px 'Geist Mono',monospace;color:#8A8F98}
+.sect{font-size:12.5px;font-weight:500;color:#8A8F98;padding:0 12px;margin:20px 0 6px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 18px;border-top:1px solid rgba(255,255,255,.06);color:#B4B8BF}
+.row:first-child{border-top:0}
+.row.top{background:rgba(94,106,210,.08);color:#F7F8F8}
+.rk{flex:none;min-width:26px;height:26px;padding:0 7px;box-sizing:border-box;border-radius:6px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font:500 12.5px 'Geist Mono',monospace;color:#B4B8BF}
+.row.top .rk{background:#5E6AD2;color:#FFFFFF}
+.track{flex:0 1 200px;min-width:100px;height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.fill{height:100%;border-radius:3px;background:rgba(255,255,255,.28)}
+.row.top .fill{background:#7C87F2}
+.pct{flex:none;width:44px;text-align:right;font:500 14px 'Geist Mono',monospace}
+.seg{all:unset;cursor:pointer;padding:5px 10px;border-radius:6px;font-size:13px;color:#8A8F98}
+.seg.on{background:rgba(255,255,255,.1);color:#F7F8F8}
+.field{box-sizing:border-box;width:100%;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:8px;color:#F7F8F8;font:15px/1.55 'Geist',sans-serif;padding:10px 12px}
+.field::placeholder{color:#62666D}
+.field:focus{outline:none;border-color:#5E6AD2}
+</style>
+</helmet>
+<div style="width:100%;min-height:1000px;box-sizing:border-box;padding:40px 32px 64px;font-family:'Geist',sans-serif;color:#F7F8F8;background:radial-gradient(520px 420px at 6% 18%,rgba(94,106,210,.30),transparent 70%),radial-gradient(1200px 520px at 50% 115%,#2A2B30 0%,#08090A 70%),#08090A">
+  <div style="position:relative;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+
+    <aside class="glass" style="flex:1 1 240px;max-width:280px;min-width:0;padding:12px 8px 14px;box-sizing:border-box;border-radius:18px">
+      <div style="display:flex;align-items:center;gap:6px;padding:0 4px 0 12px">
+        <span style="font-size:15px;font-weight:600">Resume Screening</span>
+        <button type="button" class="ib" aria-label="Submit a state" onClick="{{toggleComposer}}" style="margin-left:auto">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        </button>
+      </div>
+
+      <div class="sect">Decision Model</div>
+      <details style="padding:0 12px">
+        <summary style="cursor:pointer;list-style:none" class="line"><span style="font-size: 15px">jev-preview</span><span class="v"><br></span></summary>
+        <p style="margin:8px 0 0;font-size:14px;line-height:1.6;color:#C9CCD1">Senior backend engineer, 7 years. Led payments API migration, mentored 3 juniors, built an LLM support bot.</p>
+      </details>
+
+      <div class="sect">Checks</div>
+      <div role="tablist" aria-orientation="vertical" aria-label="Checks" style="display:flex;flex-direction:column;gap:1px">
+        <sc-for list="{{checks}}" as="c" hint-placeholder-count="7">
+          <button type="button" role="tab" aria-selected="{{c.on}}" class="{{c.cls}}" onClick="{{c.pick}}">
+            <span style="font-size:13px;color:#8A8F98">{{c.label}}</span>
+            <span class="line"><span style="font-size:15px;color:#F7F8F8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.answer}}</span><span class="v">{{c.pct}}</span></span>
+            <sc-if value="{{c.hasAlt}}" hint-placeholder-val="{{false}}">
+              <span class="line" style="color:#8A8F98"><span style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.alt}}</span><span class="v">{{c.altPct}}</span></span>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </aside>
+
+    <main style="flex:999 1 600px;min-width:0;box-sizing:border-box;border-radius:14px;background:#0F1011;border:1px solid rgba(255,255,255,.07);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:6px;height:52px;padding:0 12px 0 24px;border-bottom:1px solid rgba(255,255,255,.06)">
+        <span class="muted" style="font-size:14px">Checks</span>
+        <span class="mono muted" style="margin-left:auto;margin-right:6px;font-size:13px">{{f.pos}}</span>
+        <button type="button" class="ib" aria-label="Previous check" onClick="{{prev}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button>
+        <button type="button" class="ib" aria-label="Next check" onClick="{{next}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></button>
+      </div>
+      <div style="max-width:760px;padding:44px 56px 56px">
+        
+        <div style="display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between">
+          <h1 style="margin:0;font:600 28px/1.2 'Geist';letter-spacing:-.015em">{{f.label}}</h1>
+          <dl style="margin:0;display:flex;gap:32px">
+            <div style="display:flex;flex-direction:column;gap:6px"><dt class="muted" style="font-size:12.5px">{{f.statLabel}}</dt><dd style="margin:0;font-size:24px;font-weight:500;letter-spacing:-.02em">{{f.stat}}<span class="muted" style="font-size:15px;font-weight:400">{{f.statSuffix}}</span></dd></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><dt class="muted" style="font-size:12.5px">Confidence</dt><dd style="margin:0;font-size:24px;font-weight:500;letter-spacing:-.02em">{{f.conf}}<span class="muted" style="font-size:15px;font-weight:400">%</span></dd></div>
+          </dl>
+        </div>
+        <p style="margin:20px 0 0;font-size:16.5px;line-height:1.65;color:#C9CCD1">{{f.q}}</p>
+
+        <ol style="list-style:none;margin:36px 0 0;padding:0;border-radius:12px;overflow:hidden;background:#131416;border:1px solid rgba(255,255,255,.06)">
+          <sc-for list="{{f.opts}}" as="o" hint-placeholder-count="6">
+            <li class="{{o.row}}">
+              <span class="rk">{{o.id}}</span>
+              <span style="flex:1 1 300px;min-width:0;font-size:15.5px;line-height:1.6">{{o.text}}</span>
+              <span class="track" aria-hidden="true"><span class="fill" style="{{o.w}}"></span></span>
+              <span class="pct">{{o.p}}%</span>
+            </li>
+          </sc-for>
+        </ol>
+      </div>
+    </main>
+
+    <sc-if value="{{composerOpen}}" hint-placeholder-val="{{false}}">
+      <section class="glass" aria-label="Submit a state" style="position:absolute;right:20px;top:20px;width:min(400px,calc(100% - 40px));box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;border-radius:18px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:15px;font-weight:600">Submit a state</span>
+          <div style="margin-left:auto;display:flex;gap:2px;background:rgba(255,255,255,.04);border-radius:8px;padding:3px" role="group" aria-label="State format">
+            <button type="button" class="{{textCls}}" onClick="{{setText}}">Text</button>
+            <button type="button" class="{{jsonCls}}" onClick="{{setJson}}">JSON</button>
+          </div>
+          <button type="button" class="ib" aria-label="Close" onClick="{{toggleComposer}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <label for="a-label" style="font-size:12.5px" class="muted">Label</label>
+        <input id="a-label" class="field" placeholder="e.g. Claude + skill v1.2">
+        <label for="a-state" style="font-size:12.5px" class="muted">State</label>
+        <textarea id="a-state" class="field" rows="5" placeholder="{{statePlaceholder}}"></textarea>
+        <button type="button" style="all:unset;cursor:pointer;align-self:flex-end;height:40px;padding:0 18px;border-radius:8px;background:#F7F8F8;color:#08090A;font:600 14px 'Geist'">Judge</button>
+      </section>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+const CHECKS = [
+{key:'years_of_experience',type:'Score',label:'Years of experience',short:'Experience',mean:2.98,max:5,conf:98,
+q:'How many years of professional experience does the candidate have, as of today?',note:true,
+o:[['0','None',0],['1','2 years',0],['2','4 years',2],['3','6 years',97],['4','8 years',1],['5','10+ years',0]]},
+{key:'technical_depth',type:'Score',label:'Technical depth',mean:3.99,max:5,conf:98,
+q:'Rate hands-on engineering depth using the experience and project bullets: what the candidate personally built, how complex it was, how much they owned. Ignore skills keyword lists, titles, and company names. Score the depth shown, not the years worked. When torn between two levels, pick the lower.',
+o:[['0','No roles or projects where they wrote code. Technical exposure is adjacent only: manual QA, IT support, PM, sales engineering.',0],
+['1','Coding appears only as coursework, bootcamp, or tutorial projects (to-do apps, clones). Nothing shipped to real users.',0],
+['2','Small scoped work inside someone else’s design: bug fixes, minor features, CRUD screens. One language, one layer. Bullets list tasks, not problems solved. Also score here if you can’t tell what they actually built.',0],
+['3','Owns features end to end in a live system: designs, builds, tests, and ships with little supervision. Works across two layers (e.g. API plus frontend). Mentions code review, testing, deploys, or on-call.',2],
+['4','Owns whole systems and makes architecture tradeoffs. Depth in two domains (e.g. backend plus infrastructure). Hard problems with numbers attached: performance, scaling, migrations, incidents. Often leads projects or mentors.',97],
+['5','Deep specialist with real breadth: maintainer of a widely used open-source project, systems internals (compilers, kernels, distributed systems, database engines), or org-wide architecture ownership at significant scale.',1]]},
+{key:'mentorship_demonstrated',type:'Yes / No',label:'Mentorship',
+q:'Does the resume demonstrate mentoring experience?',o:[['Yes','True',98],['No','False',2]]},
+{key:'llm_experience',type:'Yes / No',label:'LLM experience',
+q:'Does the candidate have experience developing LLM products?',o:[['Yes','The candidate has built products or features powered by AI or Large Language Models',6],['No','The candidate does not show experience building AI products.',94]]},
+{key:'certifications_opensource',type:'Yes / No',label:'Open source',
+q:'Does the candidate have open source experience?',o:[['Yes','True',99],['No','False',1]]},
+{key:'career_progression',type:'Choice',label:'Career progression',conf:79,
+q:'What type of career progression is shown?',o:[['steady_growth','Clear progression with increasing seniority',84],['lateral_moves','Similar roles at different companies',1],['job_hopping','Frequent changes with short tenure',15],['unclear','Progression pattern is unclear',0]]},
+{key:'primary_talent_profile',type:'Choice',label:'Talent profile',conf:52,
+q:'Pick the best match for the candidate’s talent profile. Judge from their experience holistically, not from job titles or a skills list alone. Weight the most recent roles heaviest.',o:[['frontend_engineer','Builds user-facing interfaces: React, Vue, or Angular work, design systems, browser performance, accessibility. Consumes APIs but does not own them.',48],['other','Real engineering that fits none of the above, such as QA automation, game development, or forward-deployed and solutions engineering.',52]]}
+];
+const nice = (id) => id.replace(/_/g, ' ').replace(/^./, (s) => s.toUpperCase());
+function analyse(c) {
+  const sorted = c.o.slice().sort((a, b) => b[2] - a[2]);
+  const top = sorted[0], second = sorted[1];
+  const isScore = c.type === 'Score', isBool = c.type === 'Yes / No';
+  const conf = c.conf != null ? c.conf : top[2];
+  const margin = top[2] - second[2];
+  let flagText = '', flagDetail = '';
+  if (margin < 20) { flagText = 'Close call'; flagDetail = nice(top[0]) + ' ' + top[2] + '% against ' + nice(second[0]) + ' ' + second[2] + '%. Treat this answer as unsettled.'; }
+  else if (conf < 80) { flagText = 'Low confidence'; flagDetail = 'Confidence is ' + conf + '%. ' + nice(second[0]) + ' still holds ' + second[2] + '%.'; }
+  const answer = isScore ? (c.key === 'technical_depth' ? 'Level ' + top[0] : top[1]) : (isBool ? top[0] : nice(top[0]));
+  return { top, isScore, isBool, conf, flagged: !!flagText, flagText, flagDetail, answer };
+}
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { focus: 1, composerOpen: false, mode: 'text' }; }
+  renderVals() {
+    const fi = this.state.focus, n = CHECKS.length;
+    const checks = CHECKS.map((c, i) => {
+      const a = analyse(c);
+      const second = c.o.slice().sort((x, y) => y[2] - x[2])[1];
+      const hasAlt = c.type === 'Choice' && second[2] >= 10;
+      return { label: c.short || c.label, answer: a.answer, pct: a.top[2] + '%',
+        hasAlt, alt: nice(second[0]), altPct: second[2] + '%', flagged: a.flagged, settled: !a.flagged, flagText: a.flagText,
+        on: i === fi, cls: i === fi ? 'item on' : 'item', pick: () => this.setState({ focus: i }) };
+    });
+    const c = CHECKS[fi], a = analyse(c);
+    const f = { key: c.key, type: c.type, label: c.label, q: c.q, hasNote: !!c.note, conf: a.conf,
+      pos: (fi + 1) + ' / ' + n,
+      flagged: a.flagged, settled: !a.flagged, flagText: a.flagText, flagDetail: a.flagDetail,
+      statLabel: a.isScore ? 'Score' : 'Yes / No',
+      stat: a.isScore ? c.mean.toFixed(1) : (a.isBool ? a.top[0] : nice(a.top[0])),
+      statSuffix: a.isScore ? ' / ' + c.max : '',
+      opts: c.o.map((o) => ({ id: o[0], text: (a.isBool && (o[1] === 'True' || o[1] === 'False')) ? '' : o[1], p: o[2], w: 'width:' + o[2] + '%', row: o === a.top ? 'row top' : 'row' })) };
+    return {
+      checks, f,
+      prev: () => this.setState({ focus: (fi - 1 + n) % n }),
+      next: () => this.setState({ focus: (fi + 1) % n }),
+      composerOpen: this.state.composerOpen,
+      toggleComposer: () => this.setState({ composerOpen: !this.state.composerOpen }),
+      textCls: this.state.mode === 'text' ? 'seg on' : 'seg',
+      jsonCls: this.state.mode === 'json' ? 'seg on' : 'seg',
+      setText: () => this.setState({ mode: 'text' }),
+      setJson: () => this.setState({ mode: 'json' }),
+      statePlaceholder: this.state.mode === 'json' ? '{ "resume": "…" }' : 'Paste a resume or agent output'
+    };
+  }
+}
+</script>
+</body>
+</html>

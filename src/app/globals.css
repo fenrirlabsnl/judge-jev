@@ -1,0 +1,398 @@
+/* Tokens from the "F.a · Simplified" design (spec/simplified), flattened: near-black surfaces with an indigo accent. */
+:root {
+  --bg: #08090a;
+  --panel: #0f1011;
+  --surface: #131416;
+  --surface-2: #1a1b1e;
+  --hover: rgba(255, 255, 255, 0.04);
+  --selected: rgba(255, 255, 255, 0.08);
+  --line: rgba(255, 255, 255, 0.06);
+  --line-2: rgba(255, 255, 255, 0.08);
+  --line-3: rgba(255, 255, 255, 0.16);
+  --text: #f7f8f8;
+  --text-strong: #f7f8f8;
+  --text-2: #c9ccd1;
+  --text-3: #b4b8bf;
+  --muted: #8a8f98;
+  --faint: #62666d;
+  --accent: #5e6ad2;
+  --accent-2: #7c87f2;
+  --accent-tint: rgba(94, 106, 210, 0.08);
+  --pass: #8a8f98;
+  --fail: #f87171;
+  --go: #4ade80; /* the one commit action (create); same tier as --fail */
+  --radius: 14px;
+  --gutter: 16px; /* every outer margin and gap between surfaces */
+  /* Type scale: even sizes, each step a clear jump. 1 labels and meta, 2 body, 3 headings, 4 stats, 5 titles. */
+  --fs-1: 12px;
+  --fs-2: 14px;
+  --fs-3: 16px;
+  --fs-4: 20px;
+  --fs-5: 24px;
+  --sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; color: var(--text); }
+body {
+  min-height: 100vh; font-family: var(--sans); font-size: var(--fs-2); line-height: 1.5;
+  background: var(--bg);
+}
+a { color: inherit; text-decoration: none; }
+h1, h2 { text-wrap: balance; }
+button, input, textarea { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+::placeholder { color: var(--faint); }
+
+/* ── Surfaces ─────────────────────────────────────────────────────────── */
+
+.card { border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+.card-head { height: 52px; padding: 0 12px 0 24px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); }
+/* Flat surface for bars, the sidebar and overlays: one solid tone a step above the cards, a hairline border. */
+.raised { border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); }
+/* Overlays float over content, so they keep a small shadow to separate from what's beneath. */
+.raised.dialog, .raised.menu, .raised.menu-panel, .raised.add-menu, .raised.combo-content { border-color: var(--line-3); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+@media (prefers-contrast: more) { .raised { border-color: var(--muted); } }
+
+/* ── Controls ─────────────────────────────────────────────────────────── */
+
+.btn {
+  height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--line-2); border-radius: 8px; background: transparent; color: var(--text);
+  font-size: var(--fs-1); font-weight: 500; cursor: pointer;
+}
+.btn:hover { background: var(--hover); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn-primary { height: 40px; padding: 0 18px; background: var(--text); border-color: var(--text); color: var(--bg); font-size: var(--fs-2); font-weight: 600; }
+.btn-primary:hover { background: #fff; }
+.btn-quiet { border-color: transparent; color: var(--muted); }
+.btn-quiet:hover { color: var(--text); }
+
+/* Icon button */
+.ib {
+  all: unset; cursor: pointer; box-sizing: border-box; width: 32px; height: 32px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--muted);
+}
+.ib:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+.ib:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Pill toolbar grouping icon buttons in a card head; .toolbar-sep splits off destructive actions. */
+.toolbar { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line-3); border-radius: 12px; background: rgba(255, 255, 255, 0.05); }
+.toolbar .ib { width: 34px; height: 30px; color: var(--text); }
+.toolbar .ib:hover { background: rgba(255, 255, 255, 0.1); }
+.toolbar-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--line-3); }
+/* A single labelled action in the toolbar's pill style. */
+.pill-tool {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
+  border: 1px solid var(--line-3); border-radius: 12px; background: rgba(255, 255, 255, 0.05);
+  color: var(--text); font-size: var(--fs-2); font-weight: 500;
+}
+.pill-tool:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* Segmented control */
+.segs { display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--hover); }
+.seg { all: unset; cursor: pointer; padding: 5px 10px; border-radius: 6px; font-size: var(--fs-1); color: var(--muted); }
+.seg[aria-checked="true"] { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+.seg:focus-visible { outline: 2px solid var(--accent); }
+
+.field {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25); color: var(--text); font-size: var(--fs-2); line-height: 1.55;
+}
+.field:focus { outline: none; border-color: var(--accent); }
+/* Code input: line numbers in a gutter, then the text; both share font and line height so rows line up. */
+.code-field {
+  --code-line: 20px;
+  display: flex; overflow: hidden; resize: vertical; min-height: 120px;
+  border: 1px solid var(--line-2); border-radius: 8px; background: rgba(0, 0, 0, 0.25);
+  font: 400 var(--fs-1)/var(--code-line) var(--mono);
+}
+.code-field:focus-within { border-color: var(--accent); }
+.code-field[data-invalid] { border-color: var(--fail); }
+.code-gutter {
+  flex: none; min-width: 44px; padding: 10px 10px 40px 0; /* extra bottom room so it can scroll as far as the text, scrollbar included */ overflow: hidden; text-align: right;
+  border-right: 1px solid var(--line); color: var(--faint); user-select: none; font-variant-numeric: tabular-nums;
+}
+.code-gutter > span { display: block; padding-left: 12px; }
+.code-gutter > [data-error] { color: var(--fail); background: rgba(248, 113, 113, 0.1); }
+.code-field textarea {
+  all: unset; box-sizing: border-box; flex: 1; min-width: 0; padding: 10px 12px; white-space: pre; overflow: auto;
+  color: var(--text); font: inherit; tab-size: 2;
+}
+.code-field textarea::placeholder { color: var(--faint); }
+
+.chip {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06); color: var(--text-3); font: 500 var(--fs-1) var(--mono); white-space: nowrap;
+}
+
+/* ── Navigation list (sidebar) ────────────────────────────────────────── */
+
+.pill { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border: 1px solid var(--line-3); border-radius: 999px; background: var(--selected); color: var(--text); font: 500 var(--fs-1) var(--mono); }
+.sect { margin: 20px 0 6px; padding: 0 12px; font-size: var(--fs-1); font-weight: 500; color: var(--muted); }
+/* "Checks" heading the results sidebar: a header row like a card head, full width with a rule under it. */
+.sect-head {
+  height: 52px; margin: -12px -8px 8px; padding: 0 20px; display: flex; align-items: center;
+  border-bottom: 1px solid var(--line); font-size: var(--fs-2); font-weight: 400; color: var(--text-2);
+}
+.nav-item { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 4px; }
+.nav-item:hover { background: var(--hover); }
+.nav-item[aria-current="true"] { background: var(--selected); }
+.nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Certainty bar under each sidebar answer. */
+.cbar { display: flex; height: 4px; margin-top: 2px; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, 0.07); }
+.cbar > span { background: var(--accent-2); }
+.cbar > .alt { background: rgba(255, 255, 255, 0.28); }
+/* The Type stat on a check: its icon, then its name, at the size of the eval page's stats. */
+.type-stat { margin: 0; display: flex; align-items: center; gap: 10px; font-size: var(--fs-5); font-weight: 500; letter-spacing: -0.02em; }
+.type-stat > svg { flex: none; color: var(--muted); }
+/* A check's type icon before its name; the name truncates rather than wrapping. */
+.with-icon { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.with-icon > svg { flex: none; color: var(--muted); }
+.with-icon > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.line { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.line > :first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.line .v { margin-left: auto; flex: none; font: 400 var(--fs-1) var(--mono); color: var(--muted); }
+
+/* ── Answer distribution ──────────────────────────────────────────────── */
+
+/* One grid for the whole list; each row is a subgrid, so columns line up across rows. */
+.opts { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(120px, 240px) 48px; column-gap: 18px; list-style: none; margin: 0; padding: 0; border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.opt { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; row-gap: 10px; padding: 14px 18px; border-top: 1px solid var(--line); color: var(--text-3); }
+.opt:first-child { border-top: 0; }
+.opt > .chip { justify-self: start; }
+.opt[data-top="true"] { background: var(--accent-tint); color: var(--text); }
+.opt[data-top="true"] .chip { background: var(--accent); color: #fff; }
+.track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.fill { height: 100%; border-radius: 3px; background: rgba(255, 255, 255, 0.28); }
+.opt[data-top="true"] .fill { background: var(--accent-2); }
+.pct { text-align: right; font: 500 var(--fs-2) var(--mono); }
+
+/* ── App shell ────────────────────────────────────────────────────────── */
+
+.shell { display: flex; min-height: 100vh; }
+.rail { flex: none; padding: var(--gutter) 0 var(--gutter) var(--gutter); }
+/* Runs the full height of the window, tools at the top and settings pinned to the bottom. */
+.rail-pill { position: sticky; top: var(--gutter); height: calc(100dvh - 2 * var(--gutter)); padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+.rail-item.rail-bottom { margin-top: auto; cursor: pointer; font: inherit; border-color: transparent; background: none; }
+.rail-item {
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px;
+  border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.05); color: var(--text-2);
+}
+.rail-item:hover { color: var(--text); background: rgba(255, 255, 255, 0.09); }
+/* The product mark sits bare: no tile or border, unlike the tools below it. */
+.rail-logo, .rail-logo:hover { color: var(--text-2); background: none; border-color: transparent; }
+.rail-item[data-active="true"] { color: var(--text); background: rgba(255, 255, 255, 0.1); border-color: var(--line-3); }
+.shell-main { flex: 1; min-width: 0; padding: var(--gutter); }
+@media (max-width: 720px) {
+  :root { --gutter: 8px; }
+}
+
+/* ── Home ──────────────────────────────────────────────────────────────── */
+
+.page-card { min-height: calc(100dvh - 2 * var(--gutter)); }
+.page-body { --page-pad: clamp(20px, 4vw, 44px); padding: 44px var(--page-pad) 56px; }
+/* Toolbar search: the magnifier button, then a field that grows out of it when open. */
+.search-toggle { display: flex; align-items: center; border-radius: 8px; transition: background 0.2s; }
+.search-toggle[data-open="true"] { background: rgba(0, 0, 0, 0.3); }
+.search-toggle input {
+  all: unset; box-sizing: border-box; width: 0; opacity: 0; font-size: var(--fs-2); color: var(--text);
+  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s, padding 0.3s;
+}
+.search-toggle[data-open="true"] input { width: min(240px, 50vw); opacity: 1; padding-right: 10px; }
+.search-toggle input::placeholder { color: var(--muted); }
+.search-toggle input::-webkit-search-cancel-button { display: none; }
+/* A collection: a plain section, its heading then its evaluation cards. */
+.collection { margin-top: 32px; }
+.collection-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.collection-title { flex: 1; min-width: 0; }
+.collection-head h2 { margin: 0; font-size: var(--fs-3); font-weight: 500; letter-spacing: -0.01em; }
+.collection-title p { margin: 2px 0 0; font-size: var(--fs-2); color: var(--muted); }
+.collection-head .eval-card-icon { width: 38px; height: 38px; }
+.menu-panel { z-index: 50; min-width: 160px; padding: 6px; display: flex; flex-direction: column; gap: 2px; color: var(--text); }
+.menu-item-danger:hover, .menu-item-danger:focus-visible { color: var(--fail); }
+.eval-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .eval-cards { grid-template-columns: minmax(0, 1fr); } }
+.eval-card {
+  height: 100%; box-sizing: border-box; background: var(--panel); padding: 18px 20px; display: flex; align-items: flex-start; gap: 16px;
+  border: 1px solid var(--line-2); border-radius: 12px; color: var(--text);
+}
+.eval-card:hover { border-color: var(--line-3); background: var(--hover); }
+/* The card's "…" sits over its top-right corner; the text leaves room for it. */
+.eval-card-item { position: relative; }
+.eval-card-menu { position: absolute; top: 14px; right: 12px; }
+.eval-card-item .eval-card { padding-right: 52px; }
+.eval-card-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 1px; }
+.eval-card-name { font-size: var(--fs-2); font-weight: 500; letter-spacing: -0.005em; }
+.eval-card-desc { font-size: var(--fs-2); line-height: 1.45; color: var(--text-3); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.eval-card-icon {
+  flex: none; width: 46px; height: 46px; display: grid; place-items: center;
+  border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg); color: var(--text-2);
+}
+
+
+/* Dropdown menu (a popover placed by NewMenu). */
+.menu { position: fixed; inset: auto; margin: 0; padding: 6px; color: var(--text); }
+.menu:popover-open { display: flex; flex-direction: column; gap: 2px; }
+.menu-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-size: var(--fs-2); color: var(--text); }
+.menu-item:hover, .menu-item:focus-visible { background: var(--selected); color: var(--text); }
+button.menu-item { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-size: var(--fs-2); color: var(--text); }
+.dialog { width: min(420px, calc(100% - 32px)); padding: 20px; color: var(--text); }
+.dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+/* Icon picker: radio tiles; the native radio stays focusable but invisible. */
+.icon-picker { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.icon-picker legend { padding: 0; margin-bottom: 8px; }
+.icon-choice {
+  position: relative; width: 42px; height: 42px; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--line-2); border-radius: 10px; background: rgba(0, 0, 0, 0.25); color: var(--muted);
+}
+.icon-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.icon-choice:hover { color: var(--text); border-color: var(--line-3); }
+.icon-choice:has(input:checked) { color: var(--text); border-color: var(--accent); background: var(--accent-tint); }
+.icon-choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── Combobox (shadcn pattern: Radix Popover + cmdk) ─────────────────── */
+
+.combo-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; color: var(--text); }
+.combo-trigger > svg { flex: none; color: var(--muted); }
+.combo-content { z-index: 50; width: var(--radix-popover-trigger-width); max-width: calc(100vw - 16px); padding: 4px; color: var(--text); }
+.combo-search { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 38px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.combo-search input { all: unset; flex: 1; min-width: 0; font-size: var(--fs-2); color: var(--text); }
+.combo-search input::placeholder { color: var(--muted); }
+[cmdk-list] { max-height: 260px; overflow-y: auto; overscroll-behavior: contain; padding-top: 4px; }
+.combo-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; font-size: var(--fs-2); color: var(--text-2); cursor: pointer; }
+.combo-item[data-selected="true"] { background: var(--selected); color: var(--text); }
+.combo-empty { padding: 14px 10px; font-size: var(--fs-2); color: var(--muted); text-align: center; }
+
+/* ── New evaluation: edited in place, laid out like the eval view ────── */
+
+/* Borderless fields that read as text until hovered or focused. */
+.ghost {
+  box-sizing: border-box; width: 100%; margin: 0; padding: 4px 8px; border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--text); font: inherit; resize: none; field-sizing: content;
+}
+.ghost::placeholder { color: var(--muted); }
+.ghost:hover { border-color: var(--line-2); }
+.ghost:focus { outline: none; border-color: var(--accent); background: rgba(0, 0, 0, 0.25); }
+/* Text inside a ghost field lines up with the text around it; the padding sits outside. */
+.ghost-name { margin: 6px 0 0; padding: 4px 11px; font-size: var(--fs-2); font-weight: 600; }
+.ghost-title { flex: 1; min-width: min(100%, 240px); margin: -5px -9px; font: 600 var(--fs-5)/1.2 var(--sans); letter-spacing: -0.015em; }
+.ghost-question { margin: 15px -9px 0; width: calc(100% + 18px); font-size: var(--fs-3); line-height: 1.65; color: var(--text-2); }
+.ghost-opt { margin: -5px -9px; width: calc(100% + 18px); font-size: var(--fs-2); line-height: 1.6; }
+.ghost.chip { width: auto; min-width: 72px; max-width: 200px; height: 24px; padding: 0 8px; background: rgba(255, 255, 255, 0.06); }
+.ghost.chip:focus { background: rgba(0, 0, 0, 0.25); }
+/* Chip, text, remove: no bar or percentage until something is judged. */
+.opts-edit { grid-template-columns: auto minmax(0, 1fr) 32px; }
+.opts-edit .opt { padding: 12px 10px 12px 18px; color: var(--text-2); }
+.add-row { justify-self: start; height: 28px; margin-left: -8px; padding: 0 8px; }
+.nav-item .problem { font-size: var(--fs-1); line-height: 1.4; color: var(--fail); }
+/* Page shell shared by creating and running an evaluation: tab bar on top, content, action bar pinned below. */
+.flow { min-height: calc(100dvh - 2 * var(--gutter)); display: flex; flex-direction: column; gap: var(--gutter); }
+.flow > [role="tabpanel"]:not([hidden]) { flex: 1; display: flex; flex-direction: column; }
+.tabbar { display: flex; align-items: center; }
+.tabs { display: flex; gap: 4px; }
+.tab { all: unset; box-sizing: border-box; cursor: pointer; height: 34px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; font-size: var(--fs-2); color: var(--muted); }
+.tab:hover { background: var(--hover); color: var(--text); }
+.tab[aria-selected="true"] { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* No bar behind the buttons: the strip lets clicks through to the content under it, only the buttons take them. */
+/* Back / Next / Create at the foot of a tab's last card, like Judge in the submission card. */
+.card:has(> .card-foot) { display: flex; flex-direction: column; }
+.eval-body:has(+ .card-foot) { padding-bottom: 24px; }
+.card-foot { margin-top: auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 clamp(20px, 5vw, 56px) 24px; }
+.btn-icon { width: 40px; height: 40px; padding: 0; justify-content: center; }
+.btn-go { background: var(--go); border-color: var(--go); color: var(--bg); }
+.btn-go:hover { background: #86efac; border-color: #86efac; }
+.btn-danger { background: var(--fail); border-color: var(--fail); color: var(--bg); }
+.btn-danger:hover { background: #fca5a5; border-color: #fca5a5; }
+.tabbar .btn-icon { width: 34px; height: 34px; margin-left: auto; flex: none; }
+.tab:disabled { opacity: 0.4; cursor: default; background: none; }
+/* The checks a submission will be judged against. */
+.check-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.check-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 999px; font-size: var(--fs-1); color: var(--text-3); }
+.check-chip > svg { flex: none; color: var(--muted); }
+kbd { padding: 1px 5px; border: 1px solid var(--line-3); border-radius: 4px; }
+.key-hint { display: inline-flex; gap: 4px; padding-right: 4px; font-size: var(--fs-1); }
+/* Below the tab bar the sidebar can't take the window's height, so it fills the rest of the page instead. */
+.flow .eval-view { flex: 1; align-items: stretch; }
+.flow .eval-side { position: static; height: auto; }
+/* The main column's last card (the check panel) takes the remaining height, level with the sidebar. */
+.flow .eval-main > .card:last-child { flex: 1; }
+/* Review: what's still missing, the details, and read-only option rows. */
+.issues { list-style: none; margin: 0; padding: 8px 12px 8px 24px; }
+.issues li { display: flex; align-items: center; gap: 12px; min-height: 40px; color: var(--fail); font-size: var(--fs-2); white-space: pre-line; }
+.issues li > :first-child { flex: 1; min-width: 0; }
+.issues .btn { height: 28px; padding: 0 10px; }
+.review-details { margin: 0; display: flex; flex-direction: column; gap: 18px; }
+.review-details > div { display: flex; flex-direction: column; gap: 6px; }
+.review-details dd { margin: 0; font-size: var(--fs-2); line-height: 1.6; }
+.opts-read { grid-template-columns: auto minmax(0, 1fr); }
+.add-menu { z-index: 50; min-width: 160px; padding: 6px; display: flex; flex-direction: column; gap: 2px; color: var(--text); }
+/* Check type picker: how the builder starts, and how it adds another check. */
+.type-picker { max-width: 760px; margin: 0 auto; padding: 24px 0 8px; text-align: center; }
+.type-cards { margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; text-align: left; }
+.type-card {
+  all: unset; box-sizing: border-box; cursor: pointer; aspect-ratio: 1; padding: 20px; display: flex; flex-direction: column; gap: 8px;
+  border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); color: var(--text-2);
+  transition: border-color 0.15s, background 0.15s;
+}
+.type-card:hover { border-color: var(--accent); background: var(--accent-tint); }
+.type-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.type-card-icon { width: 44px; height: 44px; margin-bottom: auto; display: grid; place-items: center; border-radius: 10px; background: rgba(255, 255, 255, 0.06); color: var(--text); }
+.type-card-eg { font-size: var(--fs-1); line-height: 1.45; color: var(--muted); }
+
+/* ── Evaluation view ──────────────────────────────────────────────────── */
+
+.eval-view { display: grid; grid-template-columns: minmax(240px, 280px) minmax(0, 1fr); gap: var(--gutter); align-items: start; }
+/* Pinned to the window, full height, so its edges follow the window rather than the content. */
+.eval-side { position: sticky; top: var(--gutter); height: calc(100dvh - 2 * var(--gutter)); overflow-y: auto; padding: 12px 8px 14px; }
+.eval-main { min-width: 0; display: flex; flex-direction: column; gap: var(--gutter); }
+@media (max-width: 900px) {
+  .eval-view { grid-template-columns: minmax(0, 1fr); }
+  .eval-side { position: static; height: auto; }
+  /* Stacked, each row is as tall as its content rather than sharing the page's height. */
+  .flow .eval-view { align-content: start; }
+}
+.eval-body { padding: 44px clamp(20px, 5vw, 56px) 56px; }
+/* Collapsible card: the card head is the <summary>. */
+details.card > summary { list-style: none; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card:not([open]) > summary { border-bottom: 0; }
+details.card > summary .chev { transition: transform 0.15s; }
+details.card[open] > summary .chev { transform: rotate(180deg); }
+@media (max-width: 720px) {
+  /* Stacked: chip, then text, then bar and percentage. */
+  .opts { grid-template-columns: minmax(0, 1fr) 48px; }
+  .opt > :nth-child(2) { grid-column: 1 / -1; }
+  .opt .track { grid-column: 1; }
+  /* Editing: chip and remove on one line, the text below. */
+  .opts-edit .opt > .ib { grid-column: 2; grid-row: 1; justify-self: end; }
+  /* Room in the card head for the mode switch, arrows and remove. */
+  .narrow-hide { display: none; }
+  /* One kind of check per row; squares would be too cramped. */
+  .type-cards { grid-template-columns: minmax(0, 1fr); }
+  .type-card { aspect-ratio: auto; }
+  .type-card-icon { margin-bottom: 4px; }
+  /* Tabs share the full row. */
+  .tabs { flex: 1 1 100%; }
+  .tab { flex: 1; justify-content: center; padding: 0 8px; }
+}
+
+.label { color: var(--muted); font-size: var(--fs-1); font-weight: 500; }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mono { font-family: var(--mono); font-size: var(--fs-1); }
+
+/* ── Results motion ─────────────────────────────────────────────────────
+   Sidebar answers fade up one after another (--i is the row's index) and their bars grow once per judging;
+   the check panel's meters grow every time a check is shown (the panel remounts per check). */
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } }
+@keyframes grow { from { width: 0; } }
+@keyframes fade { from { opacity: 0; } }
+.results-in .nav-item { animation: fade-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 60ms) both; }
+.results-in .cbar > span { animation: grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 60ms + 150ms) both; }
+.check-in .eval-body { animation: fade 0.25s ease-out both; }
+.check-in .fill { animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 50ms + 80ms) both; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

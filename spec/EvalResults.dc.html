@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skill Factory — create-status-report eval results</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0C}
+a{color:inherit;text-decoration:none}
+a:focus-visible,.set:focus-visible,button:focus-visible{outline:2px solid #E3E4E6;outline-offset:-2px}
+.crumb:hover{background:#1A1A1E;color:#E3E4E6}
+.ctl{height:28px;padding:0 12px;border:1px solid #26262A;border-radius:6px;background:#111113;color:#E3E4E6;font:inherit;font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center}
+.ctl:hover{background:#18181B}
+.set:hover{background:#151518}
+.shell{min-height:100vh}
+@media (min-width: 900px){.shell{height:100vh}}
+</style>
+</helmet>
+<div class="shell" style="box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: stretch; background: #0B0B0C; color: #E3E4E6; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 13px; line-height: 1.5">
+
+  <div style="flex: 0 0 244px; max-width: 100%">
+    <dc-import name="AppSidebar" active="evals" link="Catalog.dc.html" hint-size="244px,100vh"></dc-import>
+  </div>
+
+  <main style="flex: 999 1 560px; min-width: 0; min-height: 0; margin: 8px 8px 8px 0; border: 1px solid #1E1E21; border-radius: 10px; background: #111113; display: flex; flex-direction: column; overflow: hidden">
+    <header style="flex: 0 0 auto; height: 48px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 2px; border-bottom: 1px solid #1A1A1D">
+      <nav aria-label="Breadcrumb" style="display: flex; align-items: center; gap: 2px; min-width: 0; font-weight: 500">
+        <a href="Evals.dc.html" class="crumb" style="padding: 4px 6px; border-radius: 5px; color: #C9CACE">Evals</a>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E7077" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        <sc-if value="{{latest}}" hint-placeholder-val="{{true}}">
+          <span aria-current="page" style="padding: 4px 6px">create-status-report</span>
+        </sc-if>
+        <sc-if value="{{past}}" hint-placeholder-val="{{false}}">
+          <a href="EvalResults.dc.html" class="crumb" style="padding: 4px 6px; border-radius: 5px; color: #C9CACE">create-status-report</a>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E7077" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+          <a href="EvalHistory.dc.html" class="crumb" style="padding: 4px 6px; border-radius: 5px; color: #C9CACE">History</a>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E7077" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+          <span aria-current="page" style="padding: 4px 6px">{{runDate}}</span>
+        </sc-if>
+      </nav>
+      <span style="flex: 1"></span>
+      <sc-if value="{{latest}}" hint-placeholder-val="{{true}}">
+        <span style="display: flex; gap: 8px">
+          <a href="EvalHistory.dc.html" class="ctl">History</a>
+          <a href="EvalCorpus.dc.html" class="ctl">Corpus</a>
+          <button type="button" class="ctl" onClick="{{onRun}}">{{runLabel}}</button>
+        </span>
+      </sc-if>
+      <sc-if value="{{past}}" hint-placeholder-val="{{false}}">
+        <a href="EvalResults.dc.html" class="ctl">Latest run</a>
+      </sc-if>
+    </header>
+
+    <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: wrap; overflow-y: auto">
+
+      <div style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; padding: 32px clamp(20px, 4vw, 64px) 64px">
+        <div style="max-width: 760px; display: flex; flex-direction: column; gap: 36px">
+
+
+          <a href="SkillFiles.dc.html" role="note" style="padding: 14px 16px; border: 1px solid #2A2410; border-radius: 10px; background: #16140C; display: flex; gap: 12px; align-items: flex-start">
+            <span aria-hidden="true" style="margin-top: 6px; width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #FCD34D"></span>
+            <span style="flex: 1; color: #D9D6C8">1 security warning. <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px">scripts/fill_template.py</span> downloads the template from an outside URL.</span>
+            <span style="color: #D9D6C8; white-space: nowrap">View line →</span>
+          </a>
+
+          <section aria-labelledby="rub-h" style="display: flex; flex-direction: column; gap: 12px">
+            <h2 id="rub-h" style="margin: 0; color: #8A8F98; font-size: 13px; font-weight: 500">{{subjectKind}} rubric</h2>
+            <div role="list" style="border: 1px solid #1E1E21; border-radius: 10px; overflow: hidden">
+              <sc-for list="{{rubric}}" as="c" hint-placeholder-count="5">
+                <div role="listitem" style="padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #1A1A1D">
+                  <div style="display: flex; align-items: center; gap: 12px">
+                    <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 500; color: #EDEDEF">{{c.title}}</span>
+                    <sc-if value="{{c.lowConf}}" hint-placeholder-val="{{false}}">
+                      <span title="The judge was less sure about this score" style="height: 22px; padding: 0 8px; border: 1px solid #26262A; border-radius: 11px; color: #C9CACE; font-size: 12px; display: inline-flex; align-items: center">Low confidence</span>
+                    </sc-if>
+                    <span title="Weight {{c.weight}}" style="flex: 0 0 auto; font-variant-numeric: tabular-nums; color: #EDEDEF; font-weight: 500">{{c.score}}</span>
+                  </div>
+                  <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: #1F1F23; overflow: hidden"><div style="height: 100%; width: {{c.pct}}; background: #A6A8AE; border-radius: 2px"></div></div>
+                  <span style="color: #A6A8AE; line-height: 1.55">{{c.note}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+
+          <section aria-labelledby="beh-h" style="display: flex; flex-direction: column; gap: 12px">
+            <h2 id="beh-h" style="margin: 0; color: #8A8F98; font-size: 13px; font-weight: 500">Evals</h2>
+            <div style="border: 1px solid #1E1E21; border-radius: 10px; overflow-x: auto">
+              <table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums">
+                <thead>
+                  <tr style="color: #8A8F98; font-size: 12px; text-align: left">
+                    <th scope="col" style="padding: 10px 12px 10px 32px; font-weight: 500; border-bottom: 1px solid #1A1A1D">Model and eval</th>
+                    <th scope="col" style="padding: 10px 12px; font-weight: 500; border-bottom: 1px solid #1A1A1D; text-align: right">With {{subjectKind}}</th>
+                    <th scope="col" style="padding: 10px 12px; font-weight: 500; border-bottom: 1px solid #1A1A1D; text-align: right">Baseline</th>
+                    <th scope="col" style="padding: 10px 18px 10px 12px; font-weight: 500; border-bottom: 1px solid #1A1A1D; text-align: right">Tokens</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{models}}" as="m" hint-placeholder-count="3">
+                    <tr>
+                      <th scope="row" style="padding: 0; text-align: left; border-bottom: 1px solid #1A1A1D">
+                        <button type="button" class="set" onClick="{{m.toggle}}" aria-expanded="{{m.open}}" style="width: 100%; padding: 10px 12px; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: #E3E4E6; font: inherit; font-weight: 500; cursor: pointer; text-align: left">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8F98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{m.turn}})"><path d="m6 9 6 6 6-6"></path></svg>
+                          {{m.name}}
+                        </button>
+                      </th>
+                      <td style="padding: 10px 12px; text-align: right; border-bottom: 1px solid #1A1A1D">{{m.with}}</td>
+                      <td style="padding: 10px 12px; text-align: right; color: #8A8F98; border-bottom: 1px solid #1A1A1D">{{m.base}}</td>
+                      <td style="padding: 10px 18px 10px 12px; text-align: right; color: #C9CACE; border-bottom: 1px solid #1A1A1D">{{m.tokens}}</td>
+                    </tr>
+                    <sc-if value="{{m.open}}" hint-placeholder-val="{{false}}">
+                      <sc-for list="{{m.tasks}}" as="k" hint-placeholder-count="3">
+                        <tr style="background: #141416">
+                          <td style="padding: 8px 12px 8px 32px; color: #C9CACE; border-bottom: 1px solid #1A1A1D">{{k.prompt}}</td>
+                          <td style="padding: 8px 12px; text-align: right; border-bottom: 1px solid #1A1A1D"><span title="{{k.withTitle}}" style="display: inline-flex; align-items: center; gap: 6px; color: {{k.fg}}; font-size: 12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{k.icon}}"></path></svg>{{k.with}}</span></td>
+                          <td style="padding: 8px 12px; text-align: right; color: #8A8F98; font-size: 12px; border-bottom: 1px solid #1A1A1D"><span title="{{k.baseTitle}}">{{k.base}}</span></td>
+                          <td style="padding: 8px 18px 8px 12px; border-bottom: 1px solid #1A1A1D"></td>
+                        </tr>
+                      </sc-for>
+                    </sc-if>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <aside aria-label="Eval result" style="flex: 1 1 340px; max-width: 100%; box-sizing: border-box; padding: 16px 16px 32px 0; display: flex; flex-direction: column; gap: 12px">
+        <section aria-labelledby="res-h" style="padding: 14px 16px 16px; border: 1px solid #1E1E21; border-radius: 10px; background: #141416; display: flex; flex-direction: column; gap: 14px">
+          <h2 id="res-h" style="margin: 0; color: #C9CACE; font-size: 13px; font-weight: 500">Result</h2>
+          <div style="display: flex; align-items: center; gap: 14px">
+            <span aria-label="Grade B" role="img" style="width: 44px; height: 44px; box-sizing: border-box; border: 1px solid #34343A; border-radius: 10px; display: grid; place-items: center; font-size: 20px; font-weight: 600; color: #EDEDEF">B</span>
+            <span style="font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{composite}}<span style="color: #8A8F98; font-weight: 400"> / 100</span></span>
+          </div>
+          <dl style="margin: 0; display: grid; grid-template-columns: 104px minmax(0, 1fr); row-gap: 12px">
+            <dt style="color: #8A8F98">Version</dt><dd style="margin: 0">1.2.0</dd>
+            <dt style="color: #8A8F98">Run</dt><dd style="margin: 0">{{runId}}</dd>
+            <dt style="color: #8A8F98">Date</dt><dd style="margin: 0">{{runWhen}}</dd>
+            <dt style="color: #8A8F98">By</dt><dd style="margin: 0">{{runBy}}</dd>
+            <dt style="color: #8A8F98">Corpus</dt><dd style="margin: 0">{{corpusVer}}</dd>
+            <dt style="color: #8A8F98">Judge</dt><dd style="margin: 0">{{judge}}</dd>
+            <dt style="color: #8A8F98">Model</dt><dd style="margin: 0">{{judgeModel}}</dd>
+            <dt style="color: #8A8F98">Rubric</dt><dd style="margin: 0">v1.0</dd>
+          </dl>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"run":{"editor":"enum","options":["latest","past"],"default":"latest"},"$preview":{"width":1920,"height":1880}}'>
+// Illustrative sample data. Scores, confidences and test results are placeholders.
+// Eval results, opened from the Evals queue: the subject's rubric and its evals (from the corpus), judged by a decision model.
+const SUBJECT = { name: 'create-status-report', kind: 'Skill' };
+// The judge is any decision model that answers noul / choice / score with probabilities. Jev today.
+const JUDGE = { name: 'Jev', model: 'jev-1.13.0' };
+const RUBRIC = [
+  { title: 'Does what it says', w: 0.35, s: 0.85, conf: 0.92, note: 'Clear description. Steps cover all three outputs.' },
+  { title: 'Progressive disclosure', w: 0.25, s: 0.70, conf: 0.88, note: 'Slide map is in references/. Template rules could move there too.' },
+  { title: 'Security', w: 0.20, s: 0.80, conf: 0.64, note: 'One outbound URL. Checked by a second judge.' },
+  { title: 'House style', w: 0.20, s: 0.80, conf: 0.90, note: 'Two sentences over 25 words.' }
+];
+// A past run, opened from History by its run number: run 19, 29 Sep, corpus v2 (before eval 1's expected output changed).
+const PAST = {
+  id: 19, date: '29 Sep', when: '29 Sep, 14:02', by: 'Via MCP', corpus: 'v2',
+  rubric: [0.90, 0.75, 0.80, 0.75],
+  notes: ['Clear description. Steps cover all three outputs.', 'Slide map is in references/. Template rules could move there too.', 'One outbound URL. Checked by a second judge.', 'Four sentences over 25 words.'],
+  byModel: {
+    'Haiku 4.5': [[[4, 4], [0, 4]], [[3, 3], [1, 3]], [[1, 2], [0, 2]]],
+    'Sonnet 5.5': [[[4, 4], [1, 4]], [[3, 3], [2, 3]], [[1, 2], [0, 2]]],
+    'Opus 5.5': [[[4, 4], [2, 4]], [[3, 3], [3, 3]], [[2, 2], [1, 2]]]
+  },
+  tokens: ['17.9k', '20.8k', '24.1k'],
+};
+const PASS = 'm5 12 5 5 9-10';
+const FAIL = 'M6 6l12 12M18 6 6 18';
+// Checks passed per corpus task for each model, with and without the skill. Placeholders.
+const TASKS = ['Make a status report from this transcript', 'Fill in the status template with the actions from the call', 'Update last week’s report with today’s risks'];
+const BY_MODEL = {
+  'Haiku 4.5': [[[3, 4], [0, 4]], [[3, 3], [1, 3]], [[1, 2], [0, 2]]],
+  'Sonnet 5.5': [[[4, 4], [1, 4]], [[3, 3], [1, 3]], [[1, 2], [0, 2]]],
+  'Opus 5.5': [[[4, 4], [2, 4]], [[3, 3], [3, 3]], [[2, 2], [1, 2]]]
+};
+// Token use per model run with the skill; tasks are judged on their output only.
+const MODELS = [
+  { name: 'Haiku 4.5', tokens: '18.2k' },
+  { name: 'Sonnet 5.5', tokens: '21.4k' },
+  { name: 'Opus 5.5', tokens: '24.9k' }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { models: { 'Sonnet 5.5': true }, queued: false }; }
+  renderVals() {
+    const past = this.props.run === 'past';
+    const rub = past ? RUBRIC.map((c, i) => ({ ...c, s: PAST.rubric[i], note: PAST.notes[i] })) : RUBRIC;
+    const byModel = past ? PAST.byModel : BY_MODEL;
+    return {
+      latest: !past, past, runId: past ? PAST.id : 22, runDate: 'Run ' + PAST.id,
+      runWhen: past ? PAST.when : '12 minutes ago', runBy: past ? PAST.by : 'Blaine Holt', corpusVer: past ? PAST.corpus : 'v3',
+      subjectKind: SUBJECT.kind, judge: JUDGE.name, judgeModel: JUDGE.model,
+      runLabel: this.state.queued ? 'Queued' : 'Run evals',
+      onRun: () => this.setState({ queued: true }),
+      rubric: rub.map((c) => ({ title: c.title, score: Math.round(c.s * 100), pct: Math.round(c.s * 100) + '%', weight: Math.round(c.w * 100) + '%', lowConf: c.conf < 0.7, note: c.note })),
+      composite: Math.round(rub.reduce((a, c) => a + c.w * c.s, 0) * 100),
+      models: MODELS.map((m, mi) => {
+        const on = !!this.state.models[m.name];
+        const fmt = (x) => x[0] + ' / ' + x[1];
+        // Model pass rate = share of tasks that pass (every expected point met), rounded down.
+        const rate = (k) => Math.floor(100 * byModel[m.name].filter((t) => t[k][0] === t[k][1]).length / byModel[m.name].length) + '%';
+        return { ...m, tokens: past ? PAST.tokens[mi] : m.tokens, with: rate(0), base: rate(1), open: on, turn: on ? '0deg' : '-90deg',
+          // A task passes only when every expected point is met. The hover shows how many were.
+          tasks: byModel[m.name].map(([w, b], i) => {
+            const ok = w[0] === w[1];
+            return { prompt: TASKS[i],
+              with: ok ? 'Pass' : 'Fail', fg: ok ? '#A6A8AE' : '#F87171', icon: ok ? PASS : FAIL, withTitle: fmt(w) + ' expected points met',
+              base: b[0] === b[1] ? 'Pass' : 'Fail', baseTitle: fmt(b) + ' expected points met' };
+          }),
+          toggle: () => this.setState({ models: { ...this.state.models, [m.name]: !on } }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

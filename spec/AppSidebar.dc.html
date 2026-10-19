@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App sidebar</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Mulish:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.nav-item:hover{background:var(--sb-hover)}
+a.nav-item{text-decoration:none}
+.icon-btn:hover{background:var(--sb-hover);color:var(--sb-fg)}
+.nav-item:focus-visible,.icon-btn:focus-visible,.org:focus-visible{outline:2px solid var(--sb-fg);outline-offset:-2px}
+</style>
+</helmet>
+<nav aria-label="Skill Factory" style="{{vars}} box-sizing: border-box; width: 100%; height: 100%; min-height: 100vh; padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 18px; background: var(--sb-bg); color: var(--sb-fg); font-family: var(--sb-font); font-size: 13px; line-height: 1.4">
+
+  <div style="display: flex; align-items: center; gap: 4px">
+    <button type="button" class="org" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--sb-fg); font: inherit; font-weight: 500; cursor: pointer; text-align: left">
+      <span aria-hidden="true" style="flex: 0 0 20px; height: 20px; border-radius: 5px; background: var(--sb-avatar); color: #ffffff; display: grid; place-items: center; font-size: 11px; font-weight: 600">R</span>
+      <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Riverflex</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--sb-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+    </button>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 1px">
+    <div style="display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 8px">
+      <span style="color: var(--sb-muted); font-size: 12px; font-weight: 500">Marketplaces</span>
+      <button type="button" class="icon-btn" aria-label="Add marketplace" style="width: 22px; height: 22px; border: 0; border-radius: 5px; background: transparent; color: var(--sb-muted); display: grid; place-items: center; cursor: pointer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      </button>
+    </div>
+    <sc-for list="{{markets}}" as="m" hint-placeholder-count="1">
+      <a href="{{m.href}}" class="nav-item" aria-current="{{m.current}}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 8px; border-radius: 6px; color: {{m.fg}}; background: {{m.bg}}; text-decoration: none; font-weight: 500">
+        <span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{m.label}}</span>
+      </a>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 1px">
+    <sc-for list="{{primary}}" as="it" hint-placeholder-count="3">
+      <sc-if value="{{it.asLink}}" hint-placeholder-val="{{false}}">
+        <a href="{{it.href}}" class="nav-item" aria-current="{{it.current}}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 8px; border-radius: 6px; color: {{it.fg}}; background: {{it.bg}}; text-decoration: none; font-weight: 500">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sb-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+          <span style="flex: 1">{{it.label}}</span>
+          <sc-if value="{{it.hasCount}}" hint-placeholder-val="{{false}}"><dc-import name="CountBadge" n="{{it.count}}" tone="{{tone}}" hint-size="20px,20px"></dc-import></sc-if>
+        </a>
+      </sc-if>
+      <sc-if value="{{it.asButton}}" hint-placeholder-val="{{true}}">
+        <button type="button" onClick="{{it.pick}}" class="nav-item" aria-current="{{it.current}}" style="width: 100%; border: 0; font: inherit; font-weight: 500; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 8px; border-radius: 6px; color: {{it.fg}}; background: {{it.bg}}; text-decoration: none; font-weight: 500">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sb-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+          <span style="flex: 1">{{it.label}}</span>
+          <sc-if value="{{it.hasCount}}" hint-placeholder-val="{{false}}"><dc-import name="CountBadge" n="{{it.count}}" tone="{{tone}}" hint-size="20px,20px"></dc-import></sc-if>
+        </button>
+      </sc-if>
+    </sc-for>
+  </div>
+
+  <div style="margin-top: auto; display: flex; align-items: center; gap: 8px">
+    <button type="button" class="icon-btn" aria-label="Help" style="width: 28px; height: 28px; border: 1px solid var(--sb-line); border-radius: 50%; background: transparent; color: var(--sb-muted); font: inherit; font-size: 12px; cursor: pointer">?</button>
+    <a href="https://github.com/Riverflex" class="nav-item" style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border: 1px solid var(--sb-line); border-radius: 14px; color: var(--sb-fg2); text-decoration: none; font-size: 12px; font-weight: 500">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
+      GitHub org
+    </a>
+  </div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["catalog","saved","evals","riverflex"],"default":"catalog"},"link":{"editor":null,"tsType":"string"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"onNav":{"editor":null,"tsType":"(id: string) => void"},"$preview":{"width":244,"height":1040}}'>
+// The sidebar for the discovery slice. The page owns the scope: each item calls onNav with its id.
+// Catalog lists every skill; each marketplace is a catalog of its own.
+const ICON = {
+  catalog: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  saved: 'M6 3h12v18l-6-4-6 4z',
+  evals: 'M9 3h6M10 3v6l-5.6 9.4A1.7 1.7 0 0 0 5.9 21h12.2a1.7 1.7 0 0 0 1.5-2.6L14 9V3M7.2 15h9.6'
+};
+// Saved and Evals are their own pages, so they always link; Catalog changes the Catalog's scope.
+// Evals replaces Needs review: it is the landing page for skills to rework, with the count of them.
+const PRIMARY = [['catalog', 'Catalog', '', ''], ['saved', 'Saved', '', 'Saved.dc.html'], ['evals', 'Evals', 6, 'Evals.dc.html']];
+// Marketplaces, each opening its own page. Only riverflex for now.
+const MARKETS = [['riverflex', 'MarketplaceView.dc.html']];
+// dark: the Linear-style chrome. light: the Riverflex design system (lavender, purple, Mulish).
+const THEMES = {
+  dark: { bg: '#0B0B0C', fg: '#E3E4E6', fg2: '#C9CACE', hover: '#18181B', avatar: '#2A2A2E', muted: '#8A8F98', line: '#222226', font: 'Inter, ui-sans-serif, system-ui, sans-serif', onBg: '#1D1D20', onFg: '#F2F2F3', offFg: '#C9CACE' },
+  light: { bg: '#f5f1fa', fg: '#2b2347', fg2: '#3d2f5e', hover: '#ebe5f2', avatar: '#562082', muted: '#6c6485', line: '#e4deec', font: 'Mulish, Calibri, system-ui, sans-serif', onBg: '#ebe5f2', onFg: '#1a1235', offFg: '#3d2f5e' }
+};
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'catalog';
+    const nav = this.props.onNav ?? (() => {});
+    // Inside a page that can't change scope (e.g. skill detail), pass link and items go back to that page.
+    const link = this.props.link;
+    const t = THEMES[this.props.theme] ?? THEMES.dark;
+    const tone = (on) => ({ current: on ? 'page' : 'false', bg: on ? t.onBg : 'transparent', fg: on ? t.onFg : t.offFg });
+    const vars = '--sb-bg: ' + t.bg + '; --sb-fg: ' + t.fg + '; --sb-fg2: ' + t.fg2 + '; --sb-hover: ' + t.hover + '; --sb-avatar: ' + t.avatar + '; --sb-muted: ' + t.muted + '; --sb-line: ' + t.line + '; --sb-font: ' + t.font + ';';
+    return {
+      vars, tone: this.props.theme === 'light' ? 'light' : 'dark',
+      link: link ?? '', isLink: !!link, isButton: !link,
+      primary: PRIMARY.map(([id, label, count, page]) => {
+        const href = page || link || '';
+        return { label, count, hasCount: !!count, href, asLink: !!href, asButton: !href, pick: () => nav(id), icon: ICON[id], ...tone(active === id) };
+      }),
+      markets: MARKETS.map(([label, href]) => ({ label, href, ...tone(active === label) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eval corpus — create-status-report</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0C}
+a{color:inherit;text-decoration:none}
+.crumb:hover{background:#1F1F23;color:#EDEDEF}
+.ctl{height:30px;padding:0 12px;border:1px solid #1E1E21;border-radius:6px;background:#111113;color:#E3E4E6;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ctl:hover{background:#141416}
+.pri{background:#E3E4E6;color:#111113;border-color:#E3E4E6}
+.pri:hover{background:#FFFFFF}
+.quiet{border-color:transparent;background:transparent;color:#8A8F98}
+.quiet:hover{background:#141416;color:#EDEDEF}
+.danger{color:#F87171}
+.ctl:disabled{opacity:.4;cursor:default}
+.pri:disabled:hover{background:#E3E4E6}
+.chk:hover{background:#1F1F23}
+.add{padding:0;border:0;background:transparent;color:#8A8F98;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.add:hover{color:#E3E4E6}
+.add{display:inline-flex;align-items:center;gap:6px}
+.x{width:22px;height:22px;border:0;border-radius:5px;background:transparent;color:#8A8F98;cursor:pointer;display:grid;place-items:center}
+.x:hover{background:#1F1F23;color:#EDEDEF}
+.fld{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #1E1E21;border-radius:6px;background:#111113;color:#E3E4E6;font:inherit;font-size:13px;line-height:1.55}
+a:focus-visible,button:focus-visible,.fld:focus-visible{outline:2px solid #E3E4E6;outline-offset:1px}
+input::placeholder,textarea::placeholder{color:#6E7077}
+.ver:hover{color:#EDEDEF}
+.seg{height:26px;padding:0 10px;border:1px solid #26262A;border-radius:6px;background:transparent;color:#8A8F98;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.seg:hover{color:#EDEDEF}
+.seg[aria-pressed="true"]{background:#26262A;border-color:#34343A;color:#EDEDEF}
+.key{width:180px;height:26px;padding:0 8px;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px}
+.row{height:30px;padding:0 10px}
+.drop{width:100%;box-sizing:border-box;min-height:36px;padding:0 12px;border:1px dashed #34343A;border-radius:8px;background:transparent;color:#8A8F98;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:flex-start;gap:8px;transition:min-height .12s}
+.drop:hover,.drop[data-over="true"]{border-color:#8A8F98;background:#17171A;color:#EDEDEF}
+.drop[data-size="large"]{min-height:56px;justify-content:center}
+.drop[data-over="true"]{min-height:96px;justify-content:center}
+.chip{height:26px;padding:0 10px;border:1px solid #34343A;border-radius:13px;background:transparent;color:#C9CACE;font:inherit;font-size:12px;font-weight:600;cursor:pointer;justify-self:start}
+.sw{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:#C9CACE;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.sw .trk{width:28px;height:16px;box-sizing:border-box;border-radius:8px;background:#34343A;position:relative;transition:background .12s}
+.sw .trk::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#C9CACE;transition:left .12s}
+.sw[aria-checked="true"] .trk{background:#E3E4E6}
+.sw[aria-checked="true"] .trk::after{left:14px;background:#111113}
+@media (prefers-reduced-motion: reduce){.sw .trk,.sw .trk::after{transition:none}}
+.chip:hover{border-color:#8A8F98;color:#EDEDEF}
+.chip[data-state="on"]{background:#E3E4E6;border-color:#E3E4E6;color:#111113}
+.chip[data-state="above"]{background:#2C2C31;border-color:#2C2C31;color:#EDEDEF}
+@media (prefers-reduced-motion: reduce){.drop{transition:none}}
+.lvl{color:#C9CACE;font-size:13px}
+.shell{min-height:100vh}
+@media (min-width: 900px){.shell{height:100vh}}
+</style>
+</helmet>
+<div class="shell" onClick="{{onAnyClick}}" style="box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: stretch; background: #0B0B0C; color: #E3E4E6; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 13px; line-height: 1.5">
+
+  <div style="flex: 0 0 244px; max-width: 100%">
+    <dc-import name="AppSidebar" active="evals" link="Catalog.dc.html" hint-size="244px,100vh"></dc-import>
+  </div>
+
+  <main style="flex: 999 1 560px; min-width: 0; min-height: 0; margin: 8px 8px 8px 0; border: 1px solid #1E1E21; border-radius: 10px; background: #111113; display: flex; flex-direction: column; overflow: hidden">
+
+    <header style="flex: 0 0 auto; height: 52px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 2px; border-bottom: 1px solid #1E1E21">
+      <nav aria-label="Breadcrumb" style="display: flex; align-items: center; gap: 2px; min-width: 0; font-weight: 600">
+        <a href="Evals.dc.html" class="crumb" style="padding: 4px 6px; border-radius: 5px; color: #8A8F98">Evals</a>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E7077" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        <a href="EvalResults.dc.html" class="crumb" style="padding: 4px 6px; border-radius: 5px; color: #8A8F98; display: inline-flex; align-items: center; gap: 6px">create-status-report<span title="Subject type" style="height: 18px; padding: 0 6px; border: 1px solid #26262A; border-radius: 9px; color: #8A8F98; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center">{{subjectKind}}</span></a>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E7077" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        <span aria-current="page" style="padding: 4px 6px; color: #EDEDEF">Corpus</span>
+      </nav>
+      <span style="flex: 1"></span>
+      <span style="display: flex; align-items: center; gap: 12px">
+        <sc-if value="{{dirty}}" hint-placeholder-val="{{false}}">
+          <span style="display: inline-flex; align-items: center; gap: 6px; color: #C9CACE; font-size: 12px"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: #FCD34D"></span>{{dirtyText}}</span>
+          <button type="button" class="ctl pri" onClick="{{onSaveVersion}}">Save as {{nextVer}}</button>
+        </sc-if>
+        <sc-if value="{{clean}}" hint-placeholder-val="{{true}}">
+          <a href="EvalHistory.dc.html" class="ver" title="Corpus versions" style="color: #8A8F98; font-size: 12px; font-weight: 500">{{verText}}</a>
+        </sc-if>
+      </span>
+    </header>
+
+    <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: wrap; overflow-y: auto">
+
+      <div style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; padding: 32px clamp(20px, 4vw, 64px) 64px">
+        <div style="max-width: 800px; display: flex; flex-direction: column; gap: 36px">
+
+          <section aria-labelledby="ev-h" style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <h2 id="ev-h" style="margin: 0; color: #8A8F98; font-size: 13px; font-weight: 500">Evals</h2>
+              <dc-import name="CountBadge" n="{{taskCount}}" hint-size="20px,20px"></dc-import>
+              <span style="flex: 1"></span>
+              <sc-if value="{{hasTasks}}" hint-placeholder-val="{{true}}">
+                <button type="button" class="ctl" onClick="{{onAddTask}}">Add eval</button>
+              </sc-if>
+            </div>
+
+            <sc-if value="{{noTasks}}" hint-placeholder-val="{{false}}">
+              <div style="padding: 40px 24px; border: 1px dashed #26262A; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+                <span style="color: #EDEDEF; font-weight: 500">No evals yet</span>
+                <span style="display: flex; gap: 8px; margin-top: 8px">
+                  <button type="button" class="ctl pri" onClick="{{onAddTask}}">Add eval</button>
+                </span>
+              </div>
+            </sc-if>
+            <sc-for list="{{tasks}}" as="e" hint-placeholder-count="3">
+              <article aria-label="{{e.title}}" style="border: 1px solid #1E1E21; border-radius: 10px; overflow: hidden; background: #111113">
+
+                <sc-if value="{{e.viewing}}" hint-placeholder-val="{{true}}">
+                  <div>
+                    <div style="padding: 10px 10px 10px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #1E1E21">
+                      <span style="flex: 1; min-width: 0; color: #EDEDEF; font-weight: 700">{{e.prompt}}</span>
+                      <button type="button" class="ctl quiet" onClick="{{e.onEdit}}" aria-label="Edit {{e.title}}">Edit</button>
+                    </div>
+                    <div style="padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 24px">
+                      <section aria-label="Input" style="display: flex; flex-direction: column; gap: 8px">
+                        <h3 style="margin: 0; color: #EDEDEF; font-size: 13px; font-weight: 600">Input</h3>
+                        <sc-for list="{{e.vin.files}}" as="f" hint-placeholder-count="1">
+                          <span style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 1px solid #1E1E21; border-radius: 6px">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E7077" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"></path></svg>
+                            <span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.name}}</span>
+                            <span style="color: #8A8F98; font-size: 12px">{{f.size}}</span>
+                          </span>
+                        </sc-for>
+                        <sc-if value="{{e.vin.hasText}}" hint-placeholder-val="{{true}}">
+                          <span style="padding: 8px 10px; border-radius: 6px; background: #141416; color: #C9CACE; line-height: 1.6; white-space: pre-line">{{e.vin.text}}</span>
+                        </sc-if>
+                        <sc-if value="{{e.vin.empty}}" hint-placeholder-val="{{false}}">
+                          <span style="color: #8A8F98">None</span>
+                        </sc-if>
+                      </section>
+                      <section aria-label="Expected output" style="display: flex; flex-direction: column; gap: 8px">
+                        <div style="display: flex; align-items: center; gap: 8px">
+                          <h3 style="margin: 0; color: #EDEDEF; font-size: 13px; font-weight: 600">Expected output</h3>
+                          <span style="flex: 1"></span>
+                          <span class="sw" role="switch" aria-checked="{{e.vout.visual}}" aria-readonly="true" title="Edit the eval to change" style="cursor: default; color: #8A8F98"><span class="trk"></span>Visual comparison</span>
+                        </div>
+                        <sc-for list="{{e.vout.files}}" as="f" hint-placeholder-count="1">
+                          <span style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 1px solid #1E1E21; border-radius: 6px">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E7077" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"></path></svg>
+                            <span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.name}}</span>
+                            <span style="color: #8A8F98; font-size: 12px">{{f.size}}</span>
+                          </span>
+                        </sc-for>
+                        <sc-if value="{{e.vout.empty}}" hint-placeholder-val="{{false}}">
+                          <span style="color: #8A8F98">No checks yet</span>
+                        </sc-if>
+                        <div style="padding-left: 14px; border-left: 2px solid #26262A; display: flex; flex-direction: column; gap: 16px">
+                          <sc-for list="{{e.vout.checks}}" as="c" hint-placeholder-count="2">
+                            <div style="display: flex; flex-direction: column; gap: 6px">
+                              <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: baseline; gap: 8px">
+                                <span style="color: #8A8F98; font-size: 12px; font-weight: 600; white-space: nowrap">{{c.typeLabel}}</span>
+                                <span style="color: #EDEDEF">{{c.instructions}}</span>
+                              </div>
+                              <sc-for list="{{c.rows}}" as="cr" hint-placeholder-count="2">
+                                <div style="padding-left: 72px; display: grid; grid-template-columns: {{c.grid}}; align-items: center; gap: 8px">
+                                  <span class="chip" data-state="{{cr.chip}}" style="display: inline-flex; align-items: center; cursor: default">{{cr.lead}}</span>
+                                  <sc-if value="{{cr.showLabel}}" hint-placeholder-val="{{false}}"><span style="color: #EDEDEF; font-weight: 600">{{cr.label}}</span></sc-if>
+                                  <span style="color: #C9CACE">{{cr.text}}</span>
+                                </div>
+                              </sc-for>
+                            </div>
+                          </sc-for>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{e.editing}}" hint-placeholder-val="{{false}}">
+                  <div style="background: #141416">
+                    <div style="padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 32px">
+
+                      <section aria-labelledby="in-h" onDragOver="{{din.onDragOver}}" onDragLeave="{{din.onDragLeave}}" onDrop="{{din.onDrop}}" style="display: flex; flex-direction: column; gap: 10px">
+                        <h3 id="in-h" style="margin: 0; color: #EDEDEF; font-size: 14px; font-weight: 600">Input</h3>
+                        <input type="text" class="fld" aria-label="Prompt" value="{{draftPrompt}}" onInput="{{onPrompt}}" placeholder="Prompt: what the subject is asked to do">
+                        <button type="button" class="drop" data-over="{{din.over}}" data-size="{{din.dropSize}}" onClick="{{din.onAttach}}" aria-label="Upload {{din.label}} files">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 15v4h14v-4"></path></svg>
+                          <span>Drop files or <span style="color: #EDEDEF; text-decoration: underline">browse</span></span>
+                        </button>
+                        <sc-for list="{{din.files}}" as="f" hint-placeholder-count="1">
+                          <span style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 10px; border: 1px solid #1E1E21; border-radius: 6px; background: #111113">
+                            <span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.name}}</span>
+                            <span style="color: #8A8F98; font-size: 12px">{{f.size}}</span>
+                            <button type="button" class="x" onClick="{{f.onRemove}}" aria-label="Remove {{f.name}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                          </span>
+                        </sc-for>
+                        <textarea class="fld" rows="4" aria-label="Input text" placeholder="Or paste text" value="{{din.text}}" onInput="{{din.onText}}" style="resize: vertical"></textarea>
+                      </section>
+
+                      <section aria-labelledby="out-h" onDragOver="{{dout.onDragOver}}" onDragLeave="{{dout.onDragLeave}}" onDrop="{{dout.onDrop}}" style="display: flex; flex-direction: column; gap: 10px">
+                        <div style="display: flex; align-items: center; gap: 12px">
+                          <h3 id="out-h" style="flex: 1; margin: 0; color: #EDEDEF; font-size: 14px; font-weight: 600">Expected output</h3>
+                          <button type="button" class="sw" role="switch" aria-checked="{{visual}}" onClick="{{onVisual}}" title="The judge compares the output with a reference file"><span class="trk"></span>Visual comparison</button>
+                        </div>
+                        <sc-if value="{{needRef}}" hint-placeholder-val="{{false}}">
+                          <span role="alert" style="display: flex; align-items: center; gap: 8px; color: #FCD34D; font-size: 12px"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: #FCD34D"></span>Upload a reference file to compare against.</span>
+                        </sc-if>
+                        <button type="button" class="drop" data-over="{{dout.over}}" data-size="{{dout.dropSize}}" onClick="{{dout.onAttach}}" aria-label="Upload {{dout.label}} files">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 15v4h14v-4"></path></svg>
+                          <span>Drop files or <span style="color: #EDEDEF; text-decoration: underline">browse</span></span>
+                        </button>
+                        <sc-for list="{{dout.files}}" as="f" hint-placeholder-count="1">
+                          <span style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 10px; border: 1px solid #1E1E21; border-radius: 6px; background: #111113">
+                            <span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.name}}</span>
+                            <span style="color: #8A8F98; font-size: 12px">{{f.size}}</span>
+                            <button type="button" class="x" onClick="{{f.onRemove}}" aria-label="Remove {{f.name}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                          </span>
+                        </sc-for>
+                        <div style="margin-top: 6px; padding-left: 14px; border-left: 2px solid #26262A; display: flex; flex-direction: column; gap: 20px">
+                          <sc-for list="{{dout.checks}}" as="c" hint-placeholder-count="2">
+                            <div style="display: flex; flex-direction: column; gap: 8px">
+                              <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) 22px; align-items: center; gap: 8px">
+                                <span style="color: #8A8F98; font-size: 12px; font-weight: 600; white-space: nowrap">{{c.typeLabel}}</span>
+                                <input type="text" class="fld" aria-label="Instructions" placeholder="{{c.placeholder}}" value="{{c.instructions}}" onInput="{{c.onInstructions}}">
+                                <button type="button" class="x" onClick="{{c.onRemove}}" aria-label="Remove check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+                              </div>
+                              <div style="padding-left: 72px; display: flex; flex-direction: column; gap: 6px">
+                                <sc-for list="{{c.rows}}" as="cr" hint-placeholder-count="2">
+                                  <div style="display: grid; grid-template-columns: {{c.grid}}; align-items: center; gap: 8px">
+                                    <button type="button" class="chip" data-state="{{cr.chip}}" aria-pressed="{{cr.pass}}" onClick="{{cr.onPass}}" title="{{cr.passHint}}">{{cr.lead}}</button>
+                                    <sc-if value="{{cr.editKey}}" hint-placeholder-val="{{false}}">
+                                      <input type="text" class="fld row" aria-label="Label" placeholder="Label" value="{{cr.label}}" onInput="{{cr.onKey}}">
+                                    </sc-if>
+                                    <input type="text" class="fld row" aria-label="{{cr.aria}}" placeholder="{{cr.placeholder}}" value="{{cr.text}}" onInput="{{cr.onText}}">
+                                    <sc-if value="{{cr.removable}}" hint-placeholder-val="{{false}}">
+                                      <button type="button" class="x" onClick="{{cr.onRemove}}" aria-label="Remove {{cr.aria}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                                    </sc-if>
+                                  </div>
+                                </sc-for>
+                                <sc-if value="{{c.canAddRow}}" hint-placeholder-val="{{false}}">
+                                  <div style="display: flex; justify-content: flex-end"><button type="button" class="add" onClick="{{c.onAddRow}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{c.addRowLabel}}</button></div>
+                                </sc-if>
+                              </div>
+                            </div>
+                          </sc-for>
+                        </div>
+                        <span role="group" aria-label="Add check" style="align-self: flex-end; display: flex; align-items: center; gap: 14px">
+                          <sc-for list="{{dout.adds}}" as="ad" hint-placeholder-count="3">
+                            <button type="button" class="add" onClick="{{ad.add}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{ad.label}}</button>
+                          </sc-for>
+                        </span>
+                      </section>
+                    </div>
+
+                    <div style="position: sticky; bottom: 0; z-index: 2; padding: 12px 16px; display: flex; gap: 8px; align-items: center; border-top: 1px solid #1E1E21; background: #141416">
+                      <button type="button" class="ctl pri" onClick="{{onSave}}" disabled="{{saveOff}}" title="{{saveHint}}">Save</button>
+                      <button type="button" class="ctl quiet" onClick="{{onCancel}}">Cancel</button>
+                      <span style="flex: 1"></span>
+                      <sc-if value="{{canDelete}}" hint-placeholder-val="{{true}}">
+                        <button type="button" class="ctl quiet danger" onClick="{{onDelete}}">Delete eval</button>
+                      </sc-if>
+                    </div>
+                  </div>
+                </sc-if>
+              </article>
+            </sc-for>
+          </section>
+
+        </div>
+      </div>
+
+      <aside aria-label="Run evals" style="flex: 1 1 340px; max-width: 100%; box-sizing: border-box; padding: 16px 16px 32px 0; display: flex; flex-direction: column; gap: 12px">
+        <section aria-labelledby="run-h" style="padding: 14px 16px 16px; border: 1px solid #1E1E21; border-radius: 10px; background: #141416; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="run-h" style="margin: 0; color: #8A8F98; font-size: 13px; font-weight: 500">Run</h2>
+          <div role="group" aria-label="Models" style="display: flex; flex-direction: column; gap: 2px">
+            <sc-for list="{{models}}" as="m" hint-placeholder-count="3">
+              <button type="button" class="chk" role="checkbox" aria-checked="{{m.on}}" onClick="{{m.toggle}}" style="height: 32px; padding: 0 8px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 6px; background: transparent; color: #E3E4E6; font: inherit; cursor: pointer; text-align: left">
+                <span aria-hidden="true" style="width: 15px; height: 15px; box-sizing: border-box; border: 1.5px solid {{m.line}}; border-radius: 4px; background: {{m.box}}; display: grid; place-items: center">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#111113" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>
+                </span>
+                {{m.name}}
+              </button>
+            </sc-for>
+          </div>
+          <span style="color: #8A8F98">{{runNote}}</span>
+          <span style="color: #8A8F98">Inputs are sent to Anthropic. No client data.</span>
+          <button type="button" class="ctl pri" onClick="{{onRun}}" disabled="{{runOff}}" style="align-self: flex-start">{{runLabel}}</button>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <sc-if value="{{leaving}}" hint-placeholder-val="{{false}}">
+    <div data-modal="1" style="position: fixed; inset: 0; z-index: 50; background: rgba(5,5,6,0.7); display: grid; place-items: center; padding: 16px">
+      <div role="dialog" aria-modal="true" aria-labelledby="sv-h" style="width: 400px; max-width: 100%; box-sizing: border-box; padding: 20px; border: 1px solid #26262A; border-radius: 12px; background: #141416; display: flex; flex-direction: column; gap: 20px">
+        <h2 id="sv-h" style="margin: 0; color: #EDEDEF; font-size: 15px; font-weight: 600">Save changes as {{nextVer}}?</h2>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <button type="button" class="ctl pri" onClick="{{onLeaveSave}}">Save as {{nextVer}}</button>
+          <button type="button" class="ctl quiet" onClick="{{onStay}}">Keep editing</button>
+          <span style="flex: 1"></span>
+          <button type="button" class="ctl quiet danger" onClick="{{onLeaveDiscard}}">Discard</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["filled","edit","empty","new","leave","new-noul","new-score","new-choice"],"default":"filled"},"$preview":{"width":1920,"height":1560}}'>
+// The corpus a subject is evaluated against: evals (prompt, input, expected output).
+// A subject is anything that turns input into output: a skill, agent, prompt or workflow. The corpus lives in the app, not the subject. Input is free text, files, or both; expected output is files plus typed checks.
+// Tasks edit in place: Edit opens one task at a time; Save, Cancel and Delete close it.
+// Each eval runs with and without the subject on every selected model. Content is illustrative.
+const SUBJECT = { name: 'create-status-report', kind: 'Skill' };
+const START_TASKS = [
+  { id: 1, prompt: 'Make a status report from this transcript',
+    input: { files: [{ name: 'weekly-sync-transcript.docx', size: '24 KB' }], text: '' },
+    output: { visual: true, files: [{ name: 'expected-status-report.pptx', size: '420 KB' }], checks: [
+      { key: 'check_1', type: 'noul', instructions: 'Does slide 3 list all 4 actions with an owner and due date?',
+        criteria: { true: 'All 4 actions, each with an owner and a date', false: 'An action is missing, or lacks an owner or date' }, pass: 'true' },
+      { key: 'check_2', type: 'noul', instructions: 'Does slide 5 include the supplier delay risk?',
+        criteria: { true: 'The risk is listed with its impact', false: 'The risk is not listed' }, pass: 'true' },
+      { key: 'check_3', type: 'choice', instructions: 'Which overall status fits the project?',
+        criteria: [['Green', 'On track, no open risks'], ['Amber', 'On track, with risks being managed'], ['Red', 'Off track, needs escalation']], pass: 1 },
+      { key: 'check_4', type: 'score', instructions: 'How clearly does the summary read for a client?',
+        criteria: ['Hard to follow, jargon or missing context', 'Clear, but needs editing before sending', 'Ready to send as it is'], pass: 1 }
+    ] } },
+  { id: 2, prompt: 'Fill in the status template with the actions from the call',
+    input: { files: [], text: 'Maria to send the revised plan by Friday.\nJoe to book the steering meeting.\nPriya to confirm budget with Finance.' },
+    output: { files: [], checks: [
+      { key: 'check_5', type: 'noul', instructions: 'Does slide 3 have exactly these 3 actions?', criteria: { true: 'Exactly the 3 actions from the input', false: 'Actions missing or added' }, pass: 'true' },
+      { key: 'check_6', type: 'noul', instructions: 'Does it add owners or dates that aren’t in the input?', criteria: { true: 'Adds at least one owner or date', false: 'Only uses what the input gives' }, pass: 'false' },
+      { key: 'check_7', type: 'noul', instructions: 'Are the other slides left as they were?', criteria: { true: 'No other slide changed', false: 'Another slide changed' }, pass: 'true' }
+    ] } },
+  { id: 3, prompt: 'Update last week’s report with today’s risks',
+    input: { files: [{ name: 'status-week-39.pptx', size: '418 KB' }, { name: 'todays-risks.txt', size: '1 KB' }], text: '' },
+    output: { files: [], checks: [
+      { key: 'check_8', type: 'noul', instructions: 'Is slide 5 the only slide that changed?', criteria: { true: 'Only slide 5 changed', false: 'Other slides changed too' }, pass: 'true' },
+      { key: 'check_9', type: 'noul', instructions: 'Are both new risks added and last week’s kept?', criteria: { true: 'Both added, none dropped', false: 'A new risk is missing or an old one dropped' }, pass: 'true' }
+    ] } }
+];
+const MODELS = [['haiku', 'Haiku 4.5'], ['sonnet', 'Sonnet 5.5'], ['opus', 'Opus 5.5']];
+const SIDES = [['input', 'Input', 'Paste text'], ['output', 'Expected output', '']];
+// Expected output is a set of checks, keyed, in the judge's schema:
+// noul (yes or no, criteria describe true and false), score (ordered criteria, lowest first)
+// or choice (label + description per option; the label is the key). `pass` marks the passing answer (index for score and choice) and is kept beside the schema.
+const TYPES = [['noul', 'Yes / No'], ['score', 'Score'], ['choice', 'Choice']];
+let keyN = 10;
+const blankCheck = (type) => {
+  const key = 'check_' + keyN++; // id generated in the background, never shown
+  if (type === 'score') return { key, type, instructions: '', criteria: ['', '', ''], pass: 2 };
+  if (type === 'choice') return { key, type, instructions: '', criteria: [['', ''], ['', '']], pass: 0 };
+  return { key, type: 'noul', instructions: '', criteria: { true: '', false: '' }, pass: 'true' };
+};
+const target = (c) => (c.type === 'score' ? '≥ ' + (c.pass + 1) + ' / ' + c.criteria.length : c.type === 'choice' ? (c.criteria[c.pass] || ['–'])[0] : c.pass === 'true' ? 'Yes' : 'No');
+const PLACEHOLDER = { noul: 'Ask a yes or no question', score: 'Where does the output fall on the scale?', choice: 'Which option best fits the output?' };
+// The checks as the judge receives them (what Save stores).
+// Criteria rows for the read-only view, with the passing chip filled (and, for Score, those above it lightly).
+const viewRows = (c) => {
+  if (c.type === 'noul') return [['true', 'Yes'], ['false', 'No']].map(([v, l]) => ({ lead: l, showLabel: false, label: '', text: c.criteria[v], chip: c.pass === v ? 'on' : 'off' }));
+  if (c.type === 'score') return c.criteria.map((d, k) => ({ lead: String(k + 1), showLabel: false, label: '', text: d, chip: c.pass === k ? 'on' : k > c.pass ? 'above' : 'off' }));
+  return c.criteria.map(([l, d], k) => ({ lead: String.fromCharCode(65 + k), showLabel: true, label: l, text: d, chip: c.pass === k ? 'on' : 'off' }));
+};
+const toSchema = (checks) => {
+  const out = {};
+  checks.forEach((c) => {
+    out[c.key] = { type: c.type, instructions: c.instructions, criteria: c.type === 'choice' ? Object.fromEntries(c.criteria) : c.criteria };
+  });
+  return JSON.stringify(out, null, 2);
+};
+const clone = (t) => JSON.parse(JSON.stringify(t));
+let nextId = 4;
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // start: filled (default), edit (task 1 open), empty (no corpus yet), new (empty corpus after Add task),
+    // leave (unsaved changes, confirming on the way out).
+    const start = props.start ?? 'filled';
+    const leave = start === 'leave';
+    // new-noul / new-score / new-choice: a new task with one blank check of that type, as just added.
+    const newType = start.startsWith('new-') ? start.slice(4) : null;
+    const isNewTask = start === 'new' || !!newType;
+    const empty = start === 'empty' || isNewTask;
+    const blank = { id: nextId++, prompt: '', input: { files: [], text: '' }, output: { files: [], checks: newType ? [blankCheck(newType)] : [] } };
+    const tasks = isNewTask ? [blank] : empty ? [] : START_TASKS;
+    const editing = start === 'edit' ? 1 : isNewTask ? blank.id : null;
+    this.state = {
+      tasks, editing, draft: editing ? clone(tasks.find((t) => t.id === editing)) : null, isNew: isNewTask,
+      ver: empty ? 0 : 3, savedAs: 0,
+      changes: leave ? [['Edited', 'Eval 1: ' + START_TASKS[0].prompt], ['Removed', 'Eval: Draft an email with today’s actions']] : [],
+      leaving: leave ? 'Evals.dc.html' : null,
+      sel: { haiku: true, sonnet: true, opus: false }, queued: false
+    };
+  }
+  renderVals() {
+    const { tasks, editing, draft, isNew, sel, queued, ver, savedAs, changes, leaving } = this.state;
+    // Every saved edit is logged; leaving the page (or Save) turns the log into the next corpus version.
+    const log = (kind, text) => changes.filter((c) => c[1] !== text).concat([[kind, text]]);
+    const go = (href) => { const a = document.createElement('a'); a.href = href; document.body.appendChild(a); a.click(); a.remove(); };
+    const saveVersion = () => this.setState({ ver: ver + 1, savedAs: ver + 1, changes: [] });
+    const n = MODELS.filter(([id]) => sel[id]).length;
+    const ready = tasks.filter((t) => t.prompt.trim()).length;
+    const setDraft = (d) => this.setState({ draft: d });
+    const close = () => this.setState({ editing: null, draft: null, isNew: false });
+    const sides = draft ? SIDES.map(([key, label, placeholder]) => ({
+        label, placeholder, text: draft[key].text || '', isInput: key === 'input', isOutput: key === 'output',
+        checks: key === 'output' ? draft.output.checks.map((c, j) => {
+          const put = (patch) => setDraft({ ...draft, output: { ...draft.output, checks: draft.output.checks.map((x, k) => (k === j ? { ...x, ...patch } : x)) } });
+          const t = c.type;
+          let rows;
+          if (t === 'noul') {
+            rows = [['true', 'Yes'], ['false', 'No']].map(([v, lbl]) => ({
+              label: lbl, lead: lbl, fixedKey: true, editKey: false, aria: 'What ' + lbl + ' means', placeholder: lbl === 'Yes' ? 'What a yes looks like' : 'What a no looks like',
+              text: c.criteria[v], onText: (e) => put({ criteria: { ...c.criteria, [v]: e.target.value } }),
+              pass: c.pass === v, chip: c.pass === v ? 'on' : 'off', onPass: () => put({ pass: v }), passHint: 'Pass when the answer is ' + lbl, removable: false
+            }));
+          } else if (t === 'score') {
+            rows = c.criteria.map((d, k) => ({
+              label: 'Criterion ' + (k + 1), lead: String(k + 1), fixedKey: true, editKey: false, aria: 'Criterion ' + (k + 1), placeholder: k === 0 ? 'Lowest' : k === c.criteria.length - 1 ? 'Highest' : 'Criterion',
+              text: d, onText: (e) => put({ criteria: c.criteria.map((x, m) => (m === k ? e.target.value : x)) }),
+              pass: c.pass === k, chip: c.pass === k ? 'on' : k > c.pass ? 'above' : 'off', onPass: () => put({ pass: k }), passHint: 'Pass at this criterion or higher', removable: c.criteria.length > 2,
+              onRemove: () => put({ criteria: c.criteria.filter((_, m) => m !== k), pass: Math.min(c.pass, c.criteria.length - 2) })
+            }));
+          } else {
+            rows = c.criteria.map(([ok, d], k) => ({
+              label: ok, lead: String.fromCharCode(65 + k), fixedKey: false, editKey: true, aria: 'Description of ' + (ok || 'option'), placeholder: 'Description',
+              text: d, onText: (e) => put({ criteria: c.criteria.map((x, m) => (m === k ? [x[0], e.target.value] : x)) }),
+              onKey: (e) => put({ criteria: c.criteria.map((x, m) => (m === k ? [e.target.value, x[1]] : x)) }),
+              pass: c.pass === k, chip: c.pass === k ? 'on' : 'off', onPass: () => put({ pass: k }), passHint: 'Pass when the judge picks this option', removable: c.criteria.length > 2,
+              onRemove: () => put({ criteria: c.criteria.filter((_, m) => m !== k), pass: c.pass > k ? c.pass - 1 : c.pass === k ? 0 : c.pass })
+            }));
+          }
+          return {
+            key: c.key, instructions: c.instructions, placeholder: PLACEHOLDER[t], rows,
+            canAddRow: t !== 'noul', addRowLabel: t === 'score' ? 'Add criterion' : 'Add option',
+            onAddRow: () => put({ criteria: t === 'score' ? c.criteria.concat('') : c.criteria.concat([['', '']]) }),
+            typeLabel: TYPES.find((x) => x[0] === t)[1],
+            // Click a row's chip to mark the passing answer; for Score, the chips above it fill lightly.
+            grid: t === 'choice' ? '44px 140px minmax(0, 1fr) 22px' : '44px minmax(0, 1fr) 22px',
+            onInstructions: (e) => put({ instructions: e.target.value }),
+            onRemove: () => setDraft({ ...draft, output: { ...draft.output, checks: draft.output.checks.filter((_, k) => k !== j) } })
+          };
+        }) : [],
+        // A check's type is fixed once added: pick it when adding.
+        adds: TYPES.map(([id, lbl]) => ({ label: lbl, add: () => setDraft({ ...draft, output: { ...draft.output, checks: draft.output.checks.concat(blankCheck(id)) } }) })),
+        files: draft[key].files.map((f, k) => ({ ...f, onRemove: () => setDraft({ ...draft, [key]: { ...draft[key], files: draft[key].files.filter((_, j) => j !== k) } }) })),
+        onText: (e) => setDraft({ ...draft, [key]: { ...draft[key], text: e.target.value } }),
+        over: this.state.over === key,
+        // Large while empty, a slim row once files are attached; the whole section takes drops.
+        dropSize: draft[key].files.length ? 'slim' : 'large',
+        onDragOver: (e) => { e.preventDefault(); if (this.state.over !== key) this.setState({ over: key }); },
+        onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ over: null }); },
+        // A real build uploads the dropped or picked files; the prototype adds a sample file.
+        onDrop: (e) => { e.preventDefault(); this.setState({ over: null, draft: { ...draft, [key]: { ...draft[key], files: draft[key].files.concat({ name: key === 'input' ? 'new-input.docx' : 'expected-output.pptx', size: '12 KB' }) } } }); },
+        onAttach: () => setDraft({ ...draft, [key]: { ...draft[key], files: draft[key].files.concat({ name: key === 'input' ? 'new-input.docx' : 'expected-output.pptx', size: '12 KB' }) } })
+      })) : [];
+    return {
+      taskCount: tasks.length, noTasks: tasks.length === 0, hasTasks: tasks.length > 0,
+      canDelete: !isNew,
+      // Visual comparison needs a reference file in Expected output before the task can be saved.
+      visual: !!(draft && draft.output.visual), needRef: !!(draft && draft.output.visual && !draft.output.files.length),
+      onVisual: () => draft && setDraft({ ...draft, output: { ...draft.output, visual: !draft.output.visual } }),
+      saveOff: !draft || !draft.prompt.trim() || (draft.output.visual && !draft.output.files.length),
+      saveHint: !draft ? '' : !draft.prompt.trim() ? 'Add a prompt to save' : draft.output.visual && !draft.output.files.length ? 'Upload a reference file, or turn off visual comparison' : '',
+      runOff: n === 0 || ready === 0,
+      tasks: tasks.map((t, i) => ({
+        title: 'Eval ' + (i + 1), prompt: t.prompt || 'Untitled eval',
+        viewing: editing !== t.id, editing: editing === t.id,
+        // Read-only view mirrors the editor: Input, then Expected output with its checks and passing chip.
+        vin: { files: t.input.files, text: t.input.text || '', hasText: !!t.input.text, empty: !t.input.text && !t.input.files.length },
+        vout: (() => {
+          const checks = t.output.checks.filter((c) => c.instructions.trim());
+          return { files: t.output.files, visual: !!t.output.visual, empty: !checks.length && !t.output.files.length,
+            checks: checks.map((c) => ({ typeLabel: TYPES.find((x) => x[0] === c.type)[1], instructions: c.instructions, grid: c.type === 'choice' ? '44px 140px minmax(0, 1fr)' : '44px minmax(0, 1fr)', rows: viewRows(c) })) };
+        })(),
+        onEdit: () => this.setState({ editing: t.id, draft: clone(t), isNew: false })
+      })),
+      draftPrompt: draft ? draft.prompt : '',
+      din: sides[0] || {}, dout: sides[1] || {},
+      onPrompt: (e) => setDraft({ ...draft, prompt: e.target.value }),
+      onSave: () => {
+        if (!draft || !draft.prompt.trim()) return;
+        const i = tasks.findIndex((t) => t.id === editing);
+        // Checks without instructions are dropped.
+        const clean = { ...draft, output: { ...draft.output, checks: draft.output.checks.filter((c) => c.instructions.trim()) } };
+        this.setState({ tasks: tasks.map((t) => (t.id === editing ? clean : t)), editing: null, draft: null, isNew: false,
+          changes: log(isNew ? 'Added' : 'Edited', 'Eval ' + (i + 1) + ': ' + draft.prompt.trim()) });
+      },
+      onCancel: () => { if (isNew) this.setState({ tasks: tasks.filter((t) => t.id !== editing) }); close(); },
+      onDelete: () => {
+        const t = tasks.find((x) => x.id === editing);
+        this.setState({ tasks: tasks.filter((x) => x.id !== editing), editing: null, draft: null, isNew: false, changes: log('Removed', 'Eval: ' + t.prompt) });
+      },
+      onAddTask: () => {
+        const t = { id: nextId++, prompt: '', input: { files: [], text: '' }, output: { files: [], checks: [] } };
+        this.setState({ tasks: tasks.concat(t), editing: t.id, draft: clone(t), isNew: true });
+      },
+      models: MODELS.map(([id, name]) => ({ name, on: !!sel[id], line: sel[id] ? '#E3E4E6' : '#4A4B50', box: sel[id] ? '#E3E4E6' : 'transparent', toggle: () => this.setState({ sel: { ...sel, [id]: !sel[id] }, queued: false }) })),
+      // Each eval runs twice per model: with the subject, and the bare model as a baseline.
+      runNote: ready === 0 ? 'Add an eval to run.' : n === 0 ? 'Select a model.' : ready * n * 2 + ' runs (' + SUBJECT.kind.toLowerCase() + ' + baseline)',
+      subjectKind: SUBJECT.kind,
+      runLabel: queued ? 'Queued' : 'Run evals',
+      dirty: changes.length > 0, clean: changes.length === 0,
+      dirtyText: changes.length === 1 ? '1 unsaved change' : changes.length + ' unsaved changes',
+      nextVer: 'v' + (ver + 1),
+      verText: ver === 0 ? 'No versions yet' : savedAs ? 'Saved as v' + savedAs : 'v' + ver,
+      leaving: !!leaving,
+      onSaveVersion: saveVersion,
+      // Any link out of the page (sidebar, breadcrumb, History) asks first while there are unsaved changes.
+      onAnyClick: (e) => {
+        const a = e.target.closest && e.target.closest('a[href]');
+        if (!a || !changes.length || e.target.closest('[data-modal]')) return;
+        e.preventDefault();
+        this.setState({ leaving: a.getAttribute('href') });
+      },
+      onStay: () => this.setState({ leaving: null }),
+      onLeaveSave: () => { const h = leaving; this.setState({ ver: ver + 1, savedAs: ver + 1, changes: [], leaving: null }); go(h); },
+      onLeaveDiscard: () => { const h = leaving; this.setState({ changes: [], leaving: null }); go(h); },
+      onRun: () => { if (n && ready) this.setState({ queued: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
