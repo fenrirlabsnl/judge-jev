@@ -16,3 +16,6 @@ export function resolveTokens(i: Instructions, now = new Date()): Instructions {
   if (typeof i === "string") return fill(i, now);
   return Object.fromEntries(Object.entries(i).map(([k, v]) => [k, fill(v, now)]));
 }
+
+/** Context the builder offers ready-made: a fixed name and a token worked out when judging. */
+export const CONTEXT_PRESETS = [{ label: "Today's date", about: "The date the state is judged on.", key: "today", value: "{{today}}" }];

@@ -1,8 +1,9 @@
 "use client";
 
-import { newContextField, newLevel, newOption, type Draft } from "@/lib/checkDrafts";
+import { newLevel, newOption, type Draft } from "@/lib/checkDrafts";
 import { PlusIcon } from "@/components/icons";
 import { CheckTypeIcon, TYPE_LABEL } from "@/components/CheckType";
+import { ContextFields } from "./ContextFields";
 
 const INSTRUCTIONS_HINT = "Question the decision model needs to answer";
 
@@ -30,21 +31,7 @@ export function CheckEditor({ draft: d, onChange }: { draft: Draft; onChange: (p
 
       <textarea aria-label="Instructions" className="ghost ghost-question" rows={2} placeholder={INSTRUCTIONS_HINT} value={d.instructions} onChange={(e) => onChange({ instructions: e.target.value })} />
 
-      {/* Context sent with the question, e.g. today: "September 15, 2026". */}
-      <ol className="opts opts-edit" aria-label="Context" style={{ marginTop: 12 }}>
-        {d.context.map((f, j) => (
-          <li key={f.uid} className="opt">
-            <input aria-label={`Context field ${j + 1} name`} className="ghost chip ghost-chip mono" placeholder="field" value={f.key} onChange={(e) => onChange({ context: d.context.map((x) => (x.uid === f.uid ? { ...x, key: e.target.value } : x)) })} />
-            <textarea aria-label={`Context field ${j + 1} value`} className="ghost ghost-opt" rows={1} placeholder="Value, e.g. {{today}}" value={f.value} onChange={(e) => onChange({ context: d.context.map((x) => (x.uid === f.uid ? { ...x, value: e.target.value } : x)) })} />
-            <Remove label={`Remove context field ${f.key || j + 1}`} onClick={() => onChange({ context: d.context.filter((x) => x.uid !== f.uid) })} />
-          </li>
-        ))}
-        <li className="opt">
-          <button type="button" className="btn btn-quiet add-row" style={{ gridColumn: "1 / -1" }} onClick={() => onChange({ context: [...d.context, newContextField()] })}>
-            <PlusIcon size={14} /> Add context
-          </button>
-        </li>
-      </ol>
+      <ContextFields context={d.context} onChange={(context) => onChange({ context })} />
 
       <ol className="opts opts-edit" style={{ marginTop: 36 }}>
         {d.type === "choice" && d.options.map((o, j) => (
@@ -86,3 +73,4 @@ export function CheckEditor({ draft: d, onChange }: { draft: Draft; onChange: (p
     </>
   );
 }
+
