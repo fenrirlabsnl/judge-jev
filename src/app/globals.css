@@ -298,9 +298,11 @@ button.menu-item { all: unset; box-sizing: border-box; cursor: pointer; display:
 .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* No bar behind the buttons: the strip lets clicks through to the content under it, only the buttons take them. */
 /* Back / Next / Create at the foot of a tab's last card, like Judge in the submission card. */
-.card:has(> .card-foot) { display: flex; flex-direction: column; }
+/* clip, not hidden: hidden would make the card the sticky container, so the step bar wouldn't stick to the window. */
+.card:has(> .card-foot) { display: flex; flex-direction: column; overflow: clip; }
 .eval-body:has(+ .card-foot) { padding-bottom: 24px; }
-.card-foot { margin-top: auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 clamp(20px, 5vw, 56px) 24px; }
+/* The step bar stays in view at the bottom of the window while the card scrolls under it. */
+.card-foot { position: sticky; bottom: 0; z-index: 1; margin-top: auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 16px clamp(20px, 5vw, 56px) 24px; border-top: 1px solid var(--line); background: var(--panel); }
 .btn-icon { width: 40px; height: 40px; padding: 0; justify-content: center; }
 .btn-go { background: var(--go); border-color: var(--go); color: var(--bg); }
 .btn-go:hover { background: #86efac; border-color: #86efac; }
