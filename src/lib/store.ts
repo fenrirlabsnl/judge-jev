@@ -12,20 +12,20 @@ const EVAL_COLUMNS = ["id", "name", "description", "model", "collection_id", "ch
 const COLLECTION_COLUMNS = ["id", "name", "description", "icon"] as const;
 
 // One pool per server process; kept on globalThis so dev reloads don't open a new pool each time.
-const pool = globalThis as { evalBlockSql?: postgres.Sql };
+const pool = globalThis as { judgeJevSql?: postgres.Sql };
 
 /** The connection, opened on first use, so a build without DATABASE_URL still works. */
 function db() {
-  if (pool.evalBlockSql) return pool.evalBlockSql;
+  if (pool.judgeJevSql) return pool.judgeJevSql;
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local.");
-  return (pool.evalBlockSql = postgres(url, { onnotice: () => {} }));
+  return (pool.judgeJevSql = postgres(url, { onnotice: () => {} }));
 }
 
 /** Closes the pool; for scripts and tests, which must exit. */
 export async function closeStore() {
-  await pool.evalBlockSql?.end();
-  pool.evalBlockSql = undefined;
+  await pool.judgeJevSql?.end();
+  pool.judgeJevSql = undefined;
 }
 
 // No postgres.camel transform: it would also rename the keys inside checks (years_of_experience → yearsOfExperience).

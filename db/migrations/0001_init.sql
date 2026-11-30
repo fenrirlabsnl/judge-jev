@@ -1,4 +1,4 @@
--- Eval Block: collections and evals, as modelled in src/lib/schema.ts.
+-- Judge Jev: collections and evals, as modelled in src/lib/schema.ts.
 -- Zod validates everything on the way in and out; these constraints catch writes that skip it.
 
 create extension if not exists pg_trgm;

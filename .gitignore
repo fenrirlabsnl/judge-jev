@@ -6,3 +6,7 @@ data/db.json
 .env.local
 .task
 tsconfig.tsbuildinfo
+
+
+#Ignore cursor AI rules
+.cursor/rules/codacy.mdc

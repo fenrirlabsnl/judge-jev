@@ -6,36 +6,36 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: evalblock
+      POSTGRES_DB: judgejev
     ports:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "evalblock"]
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "judgejev"]
       interval: 2s
       retries: 15
 
   # Applies migrations (and seeds an empty database) once, before the app starts.
   migrate:
     profiles: [app]
-    image: eval-block-app # built by the app service; building it here too would build it twice
+    image: judge-jev-app # built by the app service; building it here too would build it twice
     pull_policy: never
     command: ["node", "db/setup.mjs"]
     environment:
-      DATABASE_URL: postgres://postgres:postgres@db:5432/evalblock
+      DATABASE_URL: postgres://postgres:postgres@db:5432/judgejev
     depends_on:
       db:
         condition: service_healthy
 
   app:
     profiles: [app]
-    image: eval-block-app
+    image: judge-jev-app
     build: .
     environment:
-      DATABASE_URL: postgres://postgres:postgres@db:5432/evalblock
-      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:?Set TYPESAFE_API_KEY}
+      DATABASE_URL: postgres://postgres:postgres@db:5432/judgejev
+      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-} # optional; judging shows an error without it
     ports:
       - "${APP_PORT:-3000}:3000"
     depends_on:

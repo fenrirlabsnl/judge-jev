@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
-export const metadata: Metadata = { title: "Eval Block", description: "Judge states against evals built from decision model primitives." };
+export const metadata: Metadata = { title: "Judge Jev", description: "Judge states against evals built from decision model primitives." };
 export const viewport: Viewport = { themeColor: "#08090a", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="rail">
             <nav aria-label="Tools" className="raised rail-pill">
               {/* The brand mark, not a second link to the same page. */}
-              <span className="rail-item rail-logo" role="img" aria-label="Eval Block" title="Eval Block">
+              <span className="rail-item rail-logo" role="img" aria-label="Judge Jev" title="Judge Jev">
                 <EvalIcon size={26} />
               </span>
               <Link href="/" className="rail-item" data-active="true" aria-label="Evaluations" title="Evaluations">

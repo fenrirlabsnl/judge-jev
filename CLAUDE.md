@@ -1,4 +1,4 @@
-# Eval Block
+# Judge Jev
 
 Next.js app for judging a state against an Eval's checks. See README.md for concepts and layout.
 

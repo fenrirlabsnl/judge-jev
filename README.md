@@ -1,4 +1,4 @@
-# Eval Block
+# Judge Jev
 
 Judge a **state** (text or JSON) against an **Eval** built from decision model primitives.
 
@@ -20,7 +20,7 @@ Needs Docker and [Task](https://taskfile.dev) (`brew install go-task`). Run `tas
 task dev     # develop: Postgres in Docker (port 5433), migrations + seed, then Next.js locally with hot reload on :3000
 task up      # the full app in Docker: production-style image + Postgres on :3000 (APP_PORT=3001 task up to change it)
 task down    # stop the containers; data is kept
-task test    # unit tests, then the store tests against the evalblock_test database (emptied on each run)
+task test    # unit tests, then the store tests against the judgejev_test database (emptied on each run)
 task check   # typecheck, all tests and a production build
 task psql    # psql on the dev database
 task reset   # delete the database volume and reseed (asks first)
@@ -33,7 +33,7 @@ Local development runs Next.js on your machine rather than in a container: hot r
 ## Where things are
 
 - `src/lib/schema.ts`: the Zod model (types come from `z.infer`), plus JSON parsing that reports line and column.
-- `src/lib/judge.ts`: asks the eval's decision model (TypeSafe, `@typesafe-ai/sdk`) every check in one `systemOne` call and turns answers into Pass/Fail. `src/lib/decision.ts` reads each TypeSafe answer back as the app's answer, confidence and percentages. Needs `TYPESAFE_API_KEY` in `.env.local` (and in your shell for `task up`).
+- `src/lib/judge.ts`: asks the eval's decision model (TypeSafe, `@typesafe-ai/sdk`) every check in one `systemOne` call and turns answers into Pass/Fail. `src/lib/decision.ts` reads each TypeSafe answer back as the app's answer, confidence and percentages. Needs `TYPESAFE_API_KEY` in `.env.local` (and in your shell for `task up`, or judging reports the key as missing).
 - `src/lib/store.ts`: the Postgres store (postgres.js, `DATABASE_URL`). Everything is validated with zod on the way in and out. Checks are a `json` column (not `jsonb`, which re-sorts keys and would scramble check and option order). Writes report outcomes (`"id-taken"`, `"collection-gone"`) rather than throwing; `searchEvals` does case-insensitive substring search on name and description.
 - `db/migrations`: the schema, applied in name order by `db/setup.mjs`. A trigram index (`evals_search_trgm`) serves search across collections; deleting a collection moves its evals to Default through `on delete set null`.
 - `data/db.json`: the old file store, kept only as the seed source for `db:setup`.
